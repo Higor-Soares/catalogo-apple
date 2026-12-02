@@ -1,0 +1,664 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>iPrime — Painel Administrativo</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+  <link rel="stylesheet" href="css/admin.css" />
+</head>
+<body class="admin-body">
+
+  <!-- ==================== TELA DE BLOQUEIO POR PIN (OPCIONAL) ==================== -->
+  <div id="pinLockScreen" class="pin-lock-screen hidden" role="dialog" aria-modal="true" aria-labelledby="pinLockTitle">
+    <div class="pin-lock-card">
+      <div class="pin-lock-badge" id="pinLogoBadge">iP</div>
+      <h1 id="pinLockTitle" class="pin-lock-title">Acesso Administrativo</h1>
+      <p class="pin-lock-subtitle">Digite o PIN de 4 dígitos para gerenciar o catálogo.</p>
+      <form id="pinUnlockForm" onsubmit="handlePinUnlock(event)" class="pin-form">
+        <input
+          type="password"
+          id="pinUnlockInput"
+          class="pin-input"
+          inputmode="numeric"
+          maxlength="4"
+          pattern="[0-9]{4}"
+          placeholder="••••"
+          autocomplete="off"
+          required
+          aria-label="PIN de 4 dígitos"
+        />
+        <p id="pinErrorMsg" class="pin-error hidden">PIN incorreto. Tente novamente.</p>
+        <button type="submit" class="btn btn-primary btn-full">Entrar no Painel</button>
+      </form>
+      <a href="index.html" class="pin-back-link">← Voltar para a loja</a>
+    </div>
+  </div>
+
+  <!-- ==================== SHELL DO PAINEL ADMIN ==================== -->
+  <div id="adminShell" class="admin-shell">
+
+    <!-- SIDEBAR (DESKTOP) -->
+    <aside class="admin-sidebar" aria-label="Navegação do painel">
+      <div class="sidebar-top">
+        <a href="index.html" class="brand-link" title="Ir para a vitrine">
+          <span id="sidebarLogoBadge" class="brand-badge">iP</span>
+          <div class="brand-text">
+            <span id="sidebarStoreName" class="brand-name">iPrime</span>
+            <span class="brand-sub">Painel Admin</span>
+          </div>
+        </a>
+
+        <nav class="sidebar-nav" aria-label="Seções administrativas">
+          <button type="button" class="sidebar-nav-btn active" data-tab="dashboard" onclick="switchAdminTab('dashboard')">
+            <svg class="icon-md" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
+              <rect x="3" y="3" width="7" height="7" rx="1.5" />
+              <rect x="14" y="3" width="7" height="7" rx="1.5" />
+              <rect x="3" y="14" width="7" height="7" rx="1.5" />
+              <rect x="14" y="14" width="7" height="7" rx="1.5" />
+            </svg>
+            <span>Visão Geral</span>
+          </button>
+
+          <button type="button" class="sidebar-nav-btn" data-tab="products" onclick="switchAdminTab('products')">
+            <svg class="icon-md" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
+              <rect x="6" y="2" width="12" height="20" rx="3" />
+              <line x1="10" y1="18" x2="14" y2="18" stroke-linecap="round" />
+            </svg>
+            <span>Produtos</span>
+            <span id="sidebarProductsBadge" class="sidebar-count-badge">0</span>
+          </button>
+
+          <button type="button" class="sidebar-nav-btn" data-tab="hero" onclick="switchAdminTab('hero')">
+            <svg class="icon-md" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z" />
+            </svg>
+            <span>Destaque Hero</span>
+          </button>
+
+          <button type="button" class="sidebar-nav-btn" data-tab="settings" onclick="switchAdminTab('settings')">
+            <svg class="icon-md" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+              <circle cx="12" cy="12" r="3" />
+            </svg>
+            <span>Configurações</span>
+          </button>
+        </nav>
+      </div>
+
+      <div class="sidebar-bottom">
+        <a href="index.html" class="sidebar-store-link">
+          <svg class="icon-sm" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+          </svg>
+          <span>Abrir Vitrine</span>
+        </a>
+        <button type="button" id="lockAdminBtn" class="sidebar-lock-btn hidden" onclick="lockAdminPanel()">
+          <svg class="icon-sm" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+            <rect x="5" y="11" width="14" height="10" rx="2" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8 11V7a4 4 0 018 0v4" />
+          </svg>
+          <span>Bloquear Painel</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- ÁREA PRINCIPAL -->
+    <div class="admin-workspace">
+
+      <!-- TOPBAR FIXA DO ADMIN -->
+      <header class="admin-topbar glass-header">
+        <div class="admin-topbar-left">
+          <a href="index.html" class="brand-link mobile-brand" aria-label="Voltar para a vitrine">
+            <span id="mobileLogoBadge" class="brand-badge">iP</span>
+          </a>
+          <div>
+            <span class="admin-topbar-kicker" id="topbarKicker">Gestão de Catálogo</span>
+            <h1 class="admin-topbar-title" id="topbarTitle">Visão Geral</h1>
+          </div>
+        </div>
+
+        <div class="admin-topbar-actions">
+          <span class="sync-pill" title="As alterações ficam salvas automaticamente no navegador e aparecem na vitrine">
+            <span class="sync-dot"></span>
+            <span class="hide-xs">Sincronizado</span>
+          </span>
+          <a href="index.html" class="btn btn-soft btn-header-pill">
+            <svg class="icon-sm" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+            </svg>
+            <span class="hide-xs">Ver Loja</span>
+          </a>
+          <button type="button" class="btn btn-primary btn-header-pill" onclick="openProductEditor()">
+            <svg class="icon-sm" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+            </svg>
+            <span>Novo Produto</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- CONTEÚDO DAS ABAS -->
+      <main class="admin-content">
+
+        <!-- ==================== ABA 1: VISÃO GERAL (DASHBOARD) ==================== -->
+        <section id="tab-dashboard" class="admin-tab-panel">
+          <!-- KPIs Principais -->
+          <div id="dashboardKpis" class="admin-summary-grid dashboard-kpis"></div>
+
+          <!-- Grid Bento: Distribuição + Destaque Hero -->
+          <div class="dashboard-bento">
+            <div class="bento-card">
+              <div class="bento-card-header">
+                <div>
+                  <h2 class="bento-title">Distribuição por Linha</h2>
+                  <p class="bento-subtitle">Clique em uma linha para gerenciar seus modelos</p>
+                </div>
+                <button type="button" class="link-primary" onclick="switchAdminTab('products')">Ver todos</button>
+              </div>
+              <div id="categoryDistributionList" class="distribution-list"></div>
+            </div>
+
+            <div class="bento-card">
+              <div class="bento-card-header">
+                <div>
+                  <h2 class="bento-title">Destaque na Vitrine</h2>
+                  <p class="bento-subtitle">Produto exibido no banner principal</p>
+                </div>
+                <button type="button" class="link-primary" onclick="switchAdminTab('hero')">Alterar</button>
+              </div>
+              <div id="dashboardHeroCard" class="dashboard-hero-preview"></div>
+            </div>
+          </div>
+
+          <!-- Ações Rápidas -->
+          <div class="bento-card quick-actions-card">
+            <h2 class="bento-title">Ações Rápidas</h2>
+            <div class="quick-actions-grid">
+              <button type="button" class="quick-action-tile" onclick="openProductEditor()">
+                <span class="qa-icon blue">
+                  <svg class="icon-md" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+                  </svg>
+                </span>
+                <div>
+                  <strong>Cadastrar iPhone</strong>
+                  <span>Adicionar novo modelo ao catálogo</span>
+                </div>
+              </button>
+
+              <button type="button" class="quick-action-tile" onclick="switchAdminTab('settings')">
+                <span class="qa-icon emerald">
+                  <svg class="icon-md" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" />
+                  </svg>
+                </span>
+                <div>
+                  <strong>WhatsApp &amp; Taxas</strong>
+                  <span>Editar número e parcelamento</span>
+                </div>
+              </button>
+
+              <button type="button" class="quick-action-tile" onclick="exportCatalogJson()">
+                <span class="qa-icon dark">
+                  <svg class="icon-md" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                  </svg>
+                </span>
+                <div>
+                  <strong>Exportar Backup</strong>
+                  <span>Baixar catálogo em arquivo JSON</span>
+                </div>
+              </button>
+
+              <a href="index.html" class="quick-action-tile">
+                <span class="qa-icon soft">
+                  <svg class="icon-md" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+                  </svg>
+                </span>
+                <div>
+                  <strong>Visualizar Vitrine</strong>
+                  <span>Ver catálogo como cliente</span>
+                </div>
+              </a>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== ABA 2: PRODUTOS ==================== -->
+        <section id="tab-products" class="admin-tab-panel hidden">
+          <!-- Barra de Filtros -->
+          <div class="admin-toolbar products-toolbar">
+            <div class="admin-toolbar-filters">
+              <div class="admin-search-wrap">
+                <svg class="icon-search" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m1.85-5.15a7 7 0 11-14 0 7 7 0 0114 0z" />
+                </svg>
+                <input
+                  type="text"
+                  id="adminSearchInput"
+                  class="admin-input-pill"
+                  placeholder="Buscar por modelo, cor ou capacidade..."
+                  aria-label="Buscar produto no estoque"
+                />
+              </div>
+
+              <select id="adminCategoryFilter" class="admin-select-pill" aria-label="Filtrar por categoria">
+                <option value="Todos">Todas as categorias</option>
+                <option value="iPhone">iPhone</option>
+                <option value="MacBook">MacBook</option>
+                <option value="Apple Watch">Apple Watch</option>
+                <option value="Acessórios">Acessórios</option>
+              </select>
+
+              <select id="adminConditionFilter" class="admin-select-pill" aria-label="Filtrar por condição">
+                <option value="Todos">Condição: Todas</option>
+                <option value="Lacrado">Lacrado</option>
+                <option value="Seminovo">Seminovo</option>
+              </select>
+
+              <select id="adminAvailabilityFilter" class="admin-select-pill" aria-label="Filtrar por disponibilidade">
+                <option value="Todos">Estoque: Todos</option>
+                <option value="Pronta entrega">Pronta entrega</option>
+                <option value="Sob encomenda">Sob encomenda</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="products-meta-bar">
+            <span id="adminProductsCount">0 produtos encontrados</span>
+            <button type="button" id="adminClearFiltersBtn" class="clear-filters-btn hidden" onclick="resetAdminFilters()">
+              Limpar filtros
+            </button>
+          </div>
+
+          <!-- Tabela Desktop -->
+          <div class="admin-table-card">
+            <table class="admin-table">
+              <thead>
+                <tr>
+                  <th>Produto</th>
+                  <th>Linha</th>
+                  <th>Condição</th>
+                  <th>Disponibilidade</th>
+                  <th>Faixa PIX</th>
+                  <th>Variantes</th>
+                  <th class="text-right">Ações</th>
+                </tr>
+              </thead>
+              <tbody id="adminTableBody"></tbody>
+            </table>
+          </div>
+
+          <!-- Cards Mobile -->
+          <div id="adminMobileList" class="admin-mobile-list"></div>
+
+          <!-- Estado Vazio -->
+          <div id="adminEmptyState" class="empty-state hidden">
+            <p class="empty-title">Nenhum produto encontrado neste filtro</p>
+            <p class="empty-subtitle">Ajuste os filtros ou cadastre um novo produto no catálogo.</p>
+            <button type="button" class="btn btn-primary" onclick="openProductEditor()">
+              + Novo Produto
+            </button>
+          </div>
+        </section>
+
+        <!-- ==================== ABA 3: DESTAQUE HERO ==================== -->
+        <section id="tab-hero" class="admin-tab-panel hidden">
+          <div class="bento-card">
+            <div class="bento-card-header">
+              <div>
+                <h2 class="bento-title">Prévia do Banner Principal (Hero)</h2>
+                <p class="bento-subtitle">Visualização fiel de como o destaque aparece no topo da loja</p>
+              </div>
+              <button type="button" id="editCurrentHeroBtn" class="btn btn-soft btn-sm">
+                Editar produto destaque
+              </button>
+            </div>
+            <div id="heroLivePreview" class="hero-live-preview-wrap"></div>
+          </div>
+
+          <div class="bento-card hero-selector-card">
+            <div class="bento-card-header">
+              <div>
+                <h2 class="bento-title">Escolher Produto em Destaque</h2>
+                <p class="bento-subtitle">Clique em qualquer item abaixo para colocá-lo no banner principal</p>
+              </div>
+            </div>
+            <div id="heroSelectorGrid" class="hero-selector-grid"></div>
+          </div>
+        </section>
+
+        <!-- ==================== ABA 4: CONFIGURAÇÕES ==================== -->
+        <section id="tab-settings" class="admin-tab-panel hidden">
+          <div class="settings-grid">
+            <!-- Identidade e WhatsApp -->
+            <form onsubmit="saveGeneralSettings(event)" class="bento-card settings-card">
+              <div class="settings-card-head">
+                <h2 class="bento-title">Identidade e WhatsApp</h2>
+                <p class="bento-subtitle">Nome exibido no topo da vitrine e número para receber pedidos.</p>
+              </div>
+
+              <div class="form-stack">
+                <div class="form-field">
+                  <label for="cfgStoreName" class="field-label">Nome da Loja</label>
+                  <input type="text" id="cfgStoreName" class="field-input" required placeholder="Ex: iPrime" />
+                </div>
+
+                <div class="form-field">
+                  <label for="cfgStoreSubtitle" class="field-label">Subtítulo da Marca</label>
+                  <input type="text" id="cfgStoreSubtitle" class="field-input" placeholder="Ex: iPhone Catalog" />
+                </div>
+
+                <div class="form-field">
+                  <label for="cfgWhatsapp" class="field-label">WhatsApp (DDI + DDD + Número)</label>
+                  <input type="text" id="cfgWhatsapp" class="field-input" required placeholder="5511999999999" />
+                  <span class="field-hint">Somente números. Ex: 5511999999999</span>
+                </div>
+              </div>
+
+              <div class="settings-card-footer">
+                <a id="testWhatsappLink" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-soft btn-sm">
+                  Testar WhatsApp
+                </a>
+                <button type="submit" class="btn btn-primary btn-sm">Salvar Alterações</button>
+              </div>
+            </form>
+
+            <!-- Taxas do Simulador -->
+            <form onsubmit="savePaymentRates(event)" class="bento-card settings-card">
+              <div class="settings-card-head">
+                <h2 class="bento-title">Taxas do Simulador de Pagamento</h2>
+                <p class="bento-subtitle">Percentual total aplicado sobre o preço PIX no parcelamento.</p>
+              </div>
+
+              <div class="rates-grid">
+                <div class="form-field">
+                  <label for="cfgRate6x" class="field-label">Taxa 6x (%)</label>
+                  <input type="number" id="cfgRate6x" class="field-input" min="0" max="50" step="0.1" oninput="updateRatesSimulation()" required />
+                </div>
+                <div class="form-field">
+                  <label for="cfgRate12x" class="field-label">Taxa 12x (%)</label>
+                  <input type="number" id="cfgRate12x" class="field-input" min="0" max="50" step="0.1" oninput="updateRatesSimulation()" required />
+                </div>
+                <div class="form-field">
+                  <label for="cfgRate18x" class="field-label">Taxa 18x (%)</label>
+                  <input type="number" id="cfgRate18x" class="field-input" min="0" max="50" step="0.1" oninput="updateRatesSimulation()" required />
+                </div>
+              </div>
+
+              <div class="rates-preview-box">
+                <span class="rates-preview-title">Simulação rápida (produto de R$ 5.000 no PIX):</span>
+                <div id="ratesPreviewValues" class="rates-preview-values"></div>
+              </div>
+
+              <div class="settings-card-footer">
+                <button type="button" class="btn btn-soft btn-sm" onclick="resetDefaultRates()">Taxas padrão</button>
+                <button type="submit" class="btn btn-primary btn-sm">Salvar Taxas</button>
+              </div>
+            </form>
+
+            <!-- Segurança / PIN -->
+            <form onsubmit="saveAdminPin(event)" class="bento-card settings-card">
+              <div class="settings-card-head">
+                <h2 class="bento-title">Segurança do Painel (PIN)</h2>
+                <p class="bento-subtitle">Opcional: proteja o acesso a esta tela com uma senha de 4 dígitos.</p>
+              </div>
+
+              <div class="pin-status-row">
+                <span id="pinStatusBadge" class="pin-status-badge off">PIN desativado</span>
+              </div>
+
+              <div class="form-field">
+                <label for="cfgAdminPin" class="field-label">Novo PIN (4 dígitos numéricos)</label>
+                <input
+                  type="password"
+                  id="cfgAdminPin"
+                  class="field-input"
+                  inputmode="numeric"
+                  maxlength="4"
+                  pattern="[0-9]{4}"
+                  placeholder="Ex: 1234"
+                />
+              </div>
+
+              <div class="settings-card-footer">
+                <button type="button" id="removePinBtn" class="btn btn-outline-danger-hover btn-sm hidden" onclick="removeAdminPin()">
+                  Remover PIN
+                </button>
+                <button type="submit" class="btn btn-primary btn-sm">Salvar PIN</button>
+              </div>
+            </form>
+
+            <!-- Backup e Restauração -->
+            <div class="bento-card settings-card">
+              <div class="settings-card-head">
+                <h2 class="bento-title">Backup e Restauração</h2>
+                <p class="bento-subtitle">Exporte seu catálogo para backup ou restaure os produtos iniciais.</p>
+              </div>
+
+              <div class="backup-actions-list">
+                <button type="button" class="btn btn-soft btn-full" onclick="exportCatalogJson()">
+                  Exportar Catálogo (.json)
+                </button>
+
+                <label class="btn btn-soft btn-full import-json-label">
+                  Importar Backup (.json)
+                  <input type="file" id="importJsonInput" accept="application/json,.json" onchange="handleImportCatalogJson(event)" hidden />
+                </label>
+
+                <button type="button" class="btn btn-outline-danger-hover btn-full" onclick="confirmRestoreDefaults()">
+                  Restaurar Catálogo Padrão
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <!-- NAVEGAÇÃO INFERIOR (MOBILE) -->
+    <nav class="admin-mobile-nav glass-header" aria-label="Menu mobile do admin">
+      <button type="button" class="mobile-nav-btn active" data-tab="dashboard" onclick="switchAdminTab('dashboard')">
+        <svg class="icon-md" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
+          <rect x="3" y="3" width="7" height="7" rx="1.5" />
+          <rect x="14" y="3" width="7" height="7" rx="1.5" />
+          <rect x="3" y="14" width="7" height="7" rx="1.5" />
+          <rect x="14" y="14" width="7" height="7" rx="1.5" />
+        </svg>
+        <span>Início</span>
+      </button>
+      <button type="button" class="mobile-nav-btn" data-tab="products" onclick="switchAdminTab('products')">
+        <svg class="icon-md" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
+          <rect x="6" y="2" width="12" height="20" rx="3" />
+          <line x1="10" y1="18" x2="14" y2="18" stroke-linecap="round" />
+        </svg>
+        <span>Produtos</span>
+      </button>
+      <button type="button" class="mobile-nav-btn" data-tab="hero" onclick="switchAdminTab('hero')">
+        <svg class="icon-md" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z" />
+        </svg>
+        <span>Hero</span>
+      </button>
+      <button type="button" class="mobile-nav-btn" data-tab="settings" onclick="switchAdminTab('settings')">
+        <svg class="icon-md" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+          <circle cx="12" cy="12" r="3" />
+        </svg>
+        <span>Ajustes</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- ==================== MODAL: ADICIONAR / EDITAR PRODUTO (COM PREVIEW AO VIVO) ==================== -->
+  <div id="editorModal" class="modal-root hidden modal-closed" role="dialog" aria-modal="true" aria-labelledby="editorModalTitle">
+    <div class="modal-backdrop" onclick="closeModal('editorModal')"></div>
+    <div class="modal-positioner">
+      <div class="modal-panel modal-panel-editor">
+        <div class="modal-header-bar">
+          <div class="sheet-handle"></div>
+          <h2 id="editorModalTitle" class="editor-modal-title">Novo Produto</h2>
+          <button type="button" class="modal-close-btn" onclick="closeModal('editorModal')" aria-label="Fechar">
+            <svg class="icon-sm" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+
+        <div class="modal-scroll-body editor-split-body">
+          <!-- Preview ao vivo (Desktop lateral / Mobile topo recolhido) -->
+          <div class="editor-live-col">
+            <span class="option-group-label">Prévia do Card na Loja</span>
+            <div id="editorLiveCardPreview" class="editor-live-card-slot"></div>
+          </div>
+
+          <!-- Formulário -->
+          <form id="productEditorForm" onsubmit="saveProductFromEditor(event)" class="editor-form-col form-stack-lg">
+            <input type="hidden" id="editProductId" />
+
+            <!-- Nome e Linha -->
+            <div class="form-grid-name">
+              <div class="form-field">
+                <label for="editName" class="field-label">Nome do produto *</label>
+                <input type="text" id="editName" class="field-input" required placeholder="Ex: iPhone 16 Pro Max" oninput="renderEditorLivePreview()" />
+              </div>
+              <div class="form-field">
+                <label for="editCategory" class="field-label">Linha / Categoria *</label>
+                <select id="editCategory" class="field-input" onchange="renderEditorLivePreview()">
+                  <option value="iPhone">iPhone</option>
+                  <option value="MacBook">MacBook</option>
+                  <option value="Apple Watch">Apple Watch</option>
+                  <option value="Acessórios">Acessórios</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Condição, Bateria e Disponibilidade -->
+            <div class="form-grid-3">
+              <div class="form-field">
+                <label for="editCondition" class="field-label">Condição</label>
+                <select id="editCondition" class="field-input" onchange="toggleBatteryField(); renderEditorLivePreview();">
+                  <option value="Lacrado">Lacrado</option>
+                  <option value="Seminovo">Seminovo</option>
+                </select>
+              </div>
+              <div id="editBatteryWrap" class="form-field hidden">
+                <label for="editBattery" class="field-label">Saúde da Bateria (%)</label>
+                <input type="number" id="editBattery" class="field-input" min="50" max="100" value="94" oninput="renderEditorLivePreview()" />
+              </div>
+              <div class="form-field">
+                <label for="editAvailability" class="field-label">Disponibilidade</label>
+                <select id="editAvailability" class="field-input" onchange="renderEditorLivePreview()">
+                  <option value="Pronta entrega">Pronta entrega</option>
+                  <option value="Sob encomenda">Sob encomenda</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Destaque Hero -->
+            <label class="checkbox-card">
+              <input type="checkbox" id="editFeatured" class="checkbox-input" />
+              <span>Destacar este produto no banner principal (Hero)</span>
+            </label>
+
+            <!-- Descrição -->
+            <div class="form-field">
+              <label for="editDescription" class="field-label">Descrição curta / O que acompanha na caixa</label>
+              <textarea id="editDescription" class="field-input field-textarea" rows="2" placeholder="Ex: Design em titânio, chip A18 Pro, câmera 48MP e 1 ano de garantia Apple."></textarea>
+            </div>
+
+            <!-- Imagem do Produto -->
+            <div class="image-editor-box">
+              <span class="field-label">Imagem do produto</span>
+              <div class="image-mode-tabs">
+                <button type="button" onclick="setEditorImageMode('svg')" id="imgModeSvg" class="mode-pill">Ilustração automática</button>
+                <button type="button" onclick="setEditorImageMode('url')" id="imgModeUrl" class="mode-pill">Colar URL</button>
+                <button type="button" onclick="setEditorImageMode('upload')" id="imgModeUpload" class="mode-pill">Upload de foto</button>
+              </div>
+
+              <div id="imgUrlBox" class="hidden">
+                <input type="url" id="editImageUrl" class="field-input field-input-white" oninput="updateEditorImagePreview()" placeholder="https://exemplo.com/iphone.png" />
+              </div>
+
+              <div id="imgUploadBox" class="hidden">
+                <input type="file" id="editImageFile" class="file-input" accept="image/*" onchange="handleImageUpload(event)" />
+                <p class="field-hint">A foto é comprimida automaticamente para caber no navegador.</p>
+              </div>
+
+              <div id="editorImgPreviewWrap" class="img-preview-wrap hidden">
+                <img id="editorImgPreview" src="" alt="Prévia da imagem" class="img-preview-thumb" />
+                <button type="button" class="link-danger" onclick="clearCustomImage()">Remover foto</button>
+              </div>
+            </div>
+
+            <!-- Armazenamento & Preços (PIX) -->
+            <div class="editor-subsection">
+              <div class="subsection-header">
+                <span class="field-label">Armazenamento / Versão e Preços (PIX) *</span>
+                <button type="button" class="link-primary" onclick="addStorageRow()">+ Adicionar opção</button>
+              </div>
+              <div id="storageRowsContainer" class="storage-rows"></div>
+            </div>
+
+            <!-- Cores Disponíveis -->
+            <div class="editor-subsection">
+              <span class="field-label">Cores disponíveis (clique para ativar/desativar)</span>
+              <div id="appleColorPresets" class="color-presets-wrap"></div>
+
+              <div class="custom-color-row">
+                <input type="color" id="customColorHex" value="#0071E3" class="color-picker" aria-label="Escolher cor personalizada" />
+                <input type="text" id="customColorName" class="field-input field-input-sm" placeholder="Nome da cor personalizada" />
+                <button type="button" class="btn btn-dark btn-xs" onclick="addCustomColor()">+ Cor</button>
+              </div>
+
+              <div id="selectedColorsChips" class="selected-colors-wrap"></div>
+            </div>
+          </form>
+        </div>
+
+        <div class="modal-footer-bar modal-footer-end">
+          <button type="button" class="btn btn-soft" onclick="closeModal('editorModal')">Cancelar</button>
+          <button type="submit" form="productEditorForm" class="btn btn-primary">Salvar Produto</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: CONFIRMAÇÃO ==================== -->
+  <div id="confirmModal" class="modal-root hidden modal-closed" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+    <div class="modal-backdrop" onclick="closeModal('confirmModal')"></div>
+    <div class="modal-positioner">
+      <div class="modal-panel modal-panel-xs modal-padded confirm-panel">
+        <div class="confirm-icon">
+          <svg class="icon-lg" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+          </svg>
+        </div>
+        <h3 id="confirmTitle" class="confirm-title">Confirmar ação</h3>
+        <p id="confirmMessage" class="confirm-message"></p>
+        <div class="confirm-actions">
+          <button type="button" class="btn btn-soft btn-flex" onclick="closeModal('confirmModal')">Cancelar</button>
+          <button type="button" id="confirmActionBtn" class="btn btn-danger btn-flex">Confirmar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== TOAST NOTIFICAÇÃO ==================== -->
+  <div id="appToast" class="app-toast hidden" role="status" aria-live="polite">
+    <div class="app-toast-pill">
+      <span class="app-toast-dot"></span>
+      <span id="appToastText"></span>
+    </div>
+  </div>
+
+  <script src="js/data.js"></script>
+  <script src="js/admin.js"></script>
+</body>
+</html>
