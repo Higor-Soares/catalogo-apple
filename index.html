@@ -1,70 +1,63 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
+
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>iPrime — Catálogo Oficial de iPhones</title>
+  <title>LZiPhones — Catálogo Oficial de iPhones</title>
+  <link rel="icon" type="image/png" href="img/logo.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/styles.css" />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap"
+    rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css?v=4" />
 </head>
+
 <body>
 
-  <!-- ==================== HEADER FIXO ==================== -->
+  <!-- ==================== HEADER FIXO MINIMALISTA ==================== -->
   <header class="site-header glass-header">
     <div class="container header-inner">
-      <!-- Logo Dinâmica -->
-      <a href="#" id="logoLink" class="brand-link" aria-label="Voltar ao início do catálogo">
-        <span id="headerLogoBadge" class="brand-badge">iP</span>
+      <a href="#" id="logoLink" class="brand-link" aria-label="Voltar ao início do catálogo LZiPhones">
+        <span class="brand-logo-ring">
+          <img src="img/logo.png" alt="LZiPhones" class="brand-logo-img" />
+        </span>
         <div class="brand-text">
-          <span id="headerStoreName" class="brand-name">iPrime</span>
-          <span id="headerStoreSubtitle" class="brand-sub">iPhone Catalog</span>
+          <span id="headerStoreName" class="brand-name"><span class="brand-serif">LZ</span>iPhones</span>
+          <span id="headerStoreSubtitle" class="brand-sub">Catálogo Oficial</span>
         </div>
       </a>
 
-      <!-- Links de Categoria (Desktop) -->
-      <nav class="desktop-nav" id="desktopNav" aria-label="Categorias principais"></nav>
-
-      <!-- Ações do Header -->
       <div class="header-actions">
         <!-- Busca Desktop -->
         <div id="storeDesktopSearchWrap" class="search-wrap-desktop">
-          <svg class="icon-search" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m1.85-5.15a7 7 0 11-14 0 7 7 0 0114 0z" />
+          <svg class="icon-search" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"
+            aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round"
+              d="M21 21l-4.35-4.35m1.85-5.15a7 7 0 11-14 0 7 7 0 0114 0z" />
           </svg>
-          <input
-            type="text"
-            id="searchInputDesktop"
-            class="search-input"
-            placeholder="Buscar iPhone, MacBook..."
-            aria-label="Buscar produtos"
-          />
+          <input type="text" id="searchInputDesktop" class="search-input" placeholder="Buscar modelo..."
+            aria-label="Buscar iPhone" />
         </div>
 
         <!-- Botão Busca Mobile -->
-        <button
-          type="button"
-          id="mobileSearchToggle"
-          class="icon-btn mobile-only"
-          aria-label="Buscar produtos"
-        >
-          <svg class="icon-sm" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m1.85-5.15a7 7 0 11-14 0 7 7 0 0114 0z" />
+        <button type="button" id="mobileSearchToggle" class="icon-btn mobile-only" aria-label="Buscar celulares">
+          <svg class="icon-sm" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"
+            aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round"
+              d="M21 21l-4.35-4.35m1.85-5.15a7 7 0 11-14 0 7 7 0 0114 0z" />
           </svg>
         </button>
 
-        <!-- Botão Trade-in -->
-        <button
-          type="button"
-          id="headerTradeInBtn"
-          class="btn btn-dark btn-header-pill"
-          onclick="openTradeInModal()"
-        >
-          <svg class="icon-sm" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+        <!-- Botão Troca (Trade-in) -->
+        <button type="button" id="headerTradeInBtn" class="btn btn-outline-light btn-header-pill"
+          onclick="openTradeInModal()">
+          <svg class="icon-sm" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"
+            aria-hidden="true">
             <path stroke-linecap="round" stroke-linejoin="round" d="M7 16V4m0 0L3 8m4-4l4 4m6 0v12m0 0l4-4m-4 4l-4-4" />
           </svg>
-          <span class="hide-xs">Trade-in</span>
+          <span class="hide-xs">Troca</span>
         </button>
       </div>
     </div>
@@ -72,18 +65,16 @@
     <!-- Barra de Busca Expansível (Mobile) -->
     <div id="mobileSearchBar" class="mobile-search-bar hidden">
       <div class="mobile-search-inner">
-        <svg class="icon-search" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m1.85-5.15a7 7 0 11-14 0 7 7 0 0114 0z" />
+        <svg class="icon-search" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"
+          aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round"
+            d="M21 21l-4.35-4.35m1.85-5.15a7 7 0 11-14 0 7 7 0 0114 0z" />
         </svg>
-        <input
-          type="text"
-          id="searchInputMobile"
-          class="search-input search-input-mobile"
-          placeholder="Buscar iPhone, MacBook, Apple Watch..."
-          aria-label="Buscar produtos no catálogo"
-        />
+        <input type="text" id="searchInputMobile" class="search-input search-input-mobile"
+          placeholder="Buscar iPhone 16 Pro, 15, 14, 13..." aria-label="Buscar iPhone no catálogo" />
         <button type="button" id="clearMobileSearch" class="clear-search-btn hidden" aria-label="Limpar busca">
-          <svg class="icon-sm" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+          <svg class="icon-sm" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"
+            aria-hidden="true">
             <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
           </svg>
         </button>
@@ -93,68 +84,85 @@
 
   <div class="header-spacer"></div>
 
-  <!-- ==================== VITRINE (CATÁLOGO DE IPHONES) ==================== -->
+  <!-- ==================== VITRINE SIMPLIFICADA (APENAS CELULARES) ==================== -->
   <main id="storeView" class="container store-main">
 
-    <!-- 1. HERO BANNER DINÂMICO -->
-    <section id="heroSection" class="hero-section" aria-label="iPhone em destaque"></section>
-
-    <!-- 2. CARROSSEL / GRADE DE CATEGORIAS -->
-    <section class="category-section" aria-label="Categorias de produtos">
-      <div id="categoryBar" class="category-bar no-scrollbar"></div>
+    <!-- 1. APRESENTAÇÃO DA MARCA (IDENTIDADE LZIPHONES) -->
+    <section class="brand-banner" aria-label="Apresentação LZiPhones">
+      <div class="brand-emblem-wrap">
+        <img src="img/logo.png" alt="Logo LZiPhones" class="brand-emblem-img" />
+      </div>
+      <div class="brand-divider" aria-hidden="true">
+        <span class="brand-divider-line left"></span>
+        <svg class="brand-divider-apple" viewBox="0 0 24 24" fill="currentColor">
+          <path
+            d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.81-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M15.97 6.33c.67-.81 1.12-1.94 1-3.08-.96.04-2.13.64-2.82 1.45-.62.71-1.16 1.87-1.01 2.98 1.07.08 2.16-.54 2.83-1.35" />
+        </svg>
+        <span class="brand-divider-line right"></span>
+      </div>
+      <p class="brand-banner-tagline">iPhones lacrados e seminovos certificados com garantia e entrega rápida.</p>
     </section>
 
-    <!-- 3. BARRA DE FILTROS -->
+    <!-- 2. BARRA DE FILTROS SIMPLIFICADA -->
     <section class="filters-section" aria-label="Filtros do catálogo">
       <div class="filters-row">
         <!-- Chips de Condição -->
         <div class="condition-group no-scrollbar">
-          <span class="filter-label">Condição:</span>
           <div id="conditionChips" class="condition-chips"></div>
         </div>
 
-        <!-- Armazenamento, Ordenação e Toggle Grid Mobile -->
+        <!-- Disponibilidade, Linha, Ordenação e Toggle Grid Mobile -->
         <div class="selects-group">
           <div class="select-wrap">
-            <select id="storageFilter" class="pill-select" aria-label="Filtrar por armazenamento">
-              <option value="Todos">Armazenamento: Todos</option>
-              <option value="64GB">64GB</option>
-              <option value="128GB">128GB</option>
-              <option value="256GB">256GB</option>
-              <option value="512GB">512GB</option>
-              <option value="1TB">1TB</option>
+            <select id="availabilityFilter" class="pill-select" aria-label="Filtrar por disponibilidade">
+              <option value="Todos">Disponibilidade: Todas</option>
+              <option value="Pronta entrega">Pronta entrega</option>
+              <option value="Por encomenda">Por encomenda</option>
             </select>
-            <svg class="select-chevron" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+            <svg class="select-chevron" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"
+              aria-hidden="true">
               <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
             </svg>
           </div>
 
           <div class="select-wrap">
-            <select id="sortFilter" class="pill-select" aria-label="Ordenar produtos">
+            <select id="lineFilter" class="pill-select" aria-label="Filtrar por modelo">
+              <option value="Todos">Todos os modelos</option>
+              <option value="iPhone 16">iPhone 16</option>
+              <option value="iPhone 15">iPhone 15</option>
+              <option value="iPhone 14">iPhone 14</option>
+              <option value="iPhone 13">iPhone 13</option>
+            </select>
+            <svg class="select-chevron" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"
+              aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+            </svg>
+          </div>
+
+          <div class="select-wrap">
+            <select id="sortFilter" class="pill-select" aria-label="Ordenar celulares">
               <option value="default">Ordenar: Destaques</option>
               <option value="price-asc">Menor preço</option>
               <option value="price-desc">Maior preço</option>
             </select>
-            <svg class="select-chevron" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+            <svg class="select-chevron" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"
+              aria-hidden="true">
               <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
             </svg>
           </div>
 
           <!-- Alternar 2 col / 1 col no Mobile -->
-          <button
-            type="button"
-            id="mobileGridToggle"
-            class="mobile-grid-toggle"
-            onclick="toggleMobileGrid()"
-            aria-label="Alternar visualização em colunas"
-          >
-            <svg id="gridIcon2" class="icon-sm" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+          <button type="button" id="mobileGridToggle" class="mobile-grid-toggle" onclick="toggleMobileGrid()"
+            aria-label="Alternar visualização em colunas">
+            <svg id="gridIcon2" class="icon-sm" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"
+              aria-hidden="true">
               <rect x="3" y="3" width="7" height="7" rx="1.5" />
               <rect x="14" y="3" width="7" height="7" rx="1.5" />
               <rect x="3" y="14" width="7" height="7" rx="1.5" />
               <rect x="14" y="14" width="7" height="7" rx="1.5" />
             </svg>
-            <svg id="gridIcon1" class="icon-sm hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+            <svg id="gridIcon1" class="icon-sm hidden" fill="none" stroke="currentColor" stroke-width="2"
+              viewBox="0 0 24 24" aria-hidden="true">
               <rect x="3" y="4" width="18" height="6" rx="1.5" />
               <rect x="3" y="14" width="18" height="6" rx="1.5" />
             </svg>
@@ -164,79 +172,87 @@
       </div>
 
       <div class="results-meta">
-        <span id="resultsCount">Mostrando 0 produtos</span>
+        <span id="resultsCount">Mostrando 0 aparelhos</span>
         <button type="button" id="clearFiltersBtn" class="clear-filters-btn hidden" onclick="resetAllFilters()">
           Limpar filtros
         </button>
       </div>
     </section>
 
-    <!-- 4. GRID DE PRODUTOS -->
+    <!-- 4. GRID DE CELULARES -->
     <section class="products-section" aria-label="Catálogo de iPhones">
       <div id="productGrid" class="product-grid cols-mobile-2"></div>
 
       <div id="emptyState" class="empty-state hidden">
         <p class="empty-title">Nenhum iPhone encontrado</p>
-        <p class="empty-subtitle">Tente ajustar os filtros ou adicione novos modelos no Painel Admin.</p>
+        <p class="empty-subtitle">Tente ajustar os filtros ou buscar outro modelo.</p>
         <button type="button" class="btn btn-primary" onclick="resetAllFilters()">
-          Ver todo o catálogo
+          Ver todos os modelos
         </button>
       </div>
     </section>
 
-    <!-- 5. FAIXA DE CONFIANÇA -->
+    <!-- 5. DIFERENCIAIS COMPACTOS -->
     <section class="trust-section" aria-label="Diferenciais da loja">
-      <div class="trust-grid">
-        <div class="trust-card">
-          <div class="trust-icon">
-            <svg class="icon-md" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
-            </svg>
+      <div class="trust-strip">
+        <div class="trust-item">
+          <svg class="icon-md" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24"
+            aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round"
+              d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+          </svg>
+          <div>
+            <h3 class="trust-title">Garantia Real</h3>
+            <p class="trust-desc">1 ano Apple nos lacrados e 90 dias nos seminovos.</p>
           </div>
-          <h3 class="trust-title">Garantia Real</h3>
-          <p class="trust-desc">1 ano oficial Apple nos lacrados e 90 dias nos iPhones seminovos certificados.</p>
         </div>
 
-        <div class="trust-card">
-          <div class="trust-icon">
-            <svg class="icon-md" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M7 16V4m0 0L3 8m4-4l4 4m6 0v12m0 0l4-4m-4 4l-4-4" />
-            </svg>
+        <div class="trust-item">
+          <svg class="icon-md" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24"
+            aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M7 16V4m0 0L3 8m4-4l4 4m6 0v12m0 0l4-4m-4 4l-4-4" />
+          </svg>
+          <div>
+            <h3 class="trust-title">Aceitamos Troca</h3>
+            <p class="trust-desc">Seu iPhone usado como parte do pagamento.</p>
           </div>
-          <h3 class="trust-title">Troca (Trade-in)</h3>
-          <p class="trust-desc">Seu iPhone usado vale desconto imediato na compra do seu modelo novo.</p>
         </div>
 
-        <div class="trust-card">
-          <div class="trust-icon">
-            <svg class="icon-md" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" />
-            </svg>
+        <div class="trust-item">
+          <svg class="icon-md" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24"
+            aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round"
+              d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" />
+          </svg>
+          <div>
+            <h3 class="trust-title">PIX ou até 18x</h3>
+            <p class="trust-desc">Desconto no PIX ou parcelamento transparente.</p>
           </div>
-          <h3 class="trust-title">Até 18x no Cartão</h3>
-          <p class="trust-desc">Parcelamento facilitado com transparência ou desconto especial no PIX.</p>
         </div>
 
-        <div class="trust-card">
-          <div class="trust-icon">
-            <svg class="icon-md" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
-            </svg>
+        <div class="trust-item">
+          <svg class="icon-md" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24"
+            aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+          </svg>
+          <div>
+            <h3 class="trust-title">Entrega Rápida</h3>
+            <p class="trust-desc">Retirada presencial ou entrega expressa segura.</p>
           </div>
-          <h3 class="trust-title">Retirada ou Entrega</h3>
-          <p class="trust-desc">Retire na loja física ou receba via entrega expressa com total segurança.</p>
         </div>
       </div>
     </section>
 
     <footer class="site-footer">
-      <p id="footerStoreName" class="footer-brand">iPrime — Especialistas em iPhone</p>
-      <p>Valores e disponibilidade sujeitos a alteração sem aviso prévio.</p>
+      <img src="img/logo.png" alt="LZiPhones" class="footer-logo-img" />
+      <p id="footerStoreName" class="footer-brand">LZiPhones — Especialistas em iPhone</p>
+      <p class="footer-note">Valores e disponibilidade sujeitos a alteração sem aviso prévio.</p>
     </footer>
   </main>
 
-  <!-- ==================== MODAL: DETALHES DO PRODUTO ==================== -->
-  <div id="productModal" class="modal-root hidden modal-closed" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+  <!-- ==================== MODAL: DETALHES DO CELULAR ==================== -->
+  <div id="productModal" class="modal-root hidden modal-closed" role="dialog" aria-modal="true"
+    aria-labelledby="modalTitle">
     <div class="modal-backdrop" onclick="closeModal('productModal')"></div>
     <div class="modal-positioner">
       <div class="modal-panel modal-panel-lg">
@@ -244,7 +260,8 @@
           <div class="sheet-handle"></div>
           <span id="modalTopTag" class="modal-top-tag"></span>
           <button type="button" class="modal-close-btn" onclick="closeModal('productModal')" aria-label="Fechar">
-            <svg class="icon-sm" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+            <svg class="icon-sm" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"
+              aria-hidden="true">
               <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
             </svg>
           </button>
@@ -252,8 +269,26 @@
 
         <div class="modal-scroll-body">
           <div class="product-modal-grid">
-            <div class="product-modal-visual-box">
-              <div id="modalIllustration" class="product-modal-illustration"></div>
+            <div class="product-modal-visual-box" id="modalVisualBox">
+              <div class="modal-carousel-stage">
+                <button type="button" id="modalPrevImgBtn" class="carousel-nav-btn prev hidden"
+                  onclick="stepModalImage(-1)" aria-label="Foto anterior">
+                  <svg class="icon-sm" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"
+                    aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+                  </svg>
+                </button>
+                <div id="modalIllustration" class="product-modal-illustration"></div>
+                <button type="button" id="modalNextImgBtn" class="carousel-nav-btn next hidden"
+                  onclick="stepModalImage(1)" aria-label="Próxima foto">
+                  <svg class="icon-sm" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"
+                    aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+                  </svg>
+                </button>
+                <span id="modalImageCounter" class="carousel-counter hidden"></span>
+              </div>
+              <div id="modalThumbs" class="modal-carousel-thumbs hidden" aria-label="Miniaturas das fotos"></div>
               <p id="modalSelectedColorLabel" class="product-modal-color-label"></p>
             </div>
 
@@ -267,8 +302,10 @@
               <div id="modalSeminovoBlock" class="seminovo-box hidden">
                 <div class="seminovo-header">
                   <span class="seminovo-label">
-                    <svg class="icon-sm icon-emerald" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
-                      <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    <svg class="icon-sm icon-emerald" fill="none" stroke="currentColor" stroke-width="2"
+                      viewBox="0 0 24 24" aria-hidden="true">
+                      <path stroke-linecap="round" stroke-linejoin="round"
+                        d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
                     </svg>
                     Seminovo Certificado
                   </span>
@@ -287,17 +324,16 @@
 
               <!-- Armazenamento -->
               <div>
-                <span class="option-group-label">Armazenamento / Versão</span>
+                <span class="option-group-label">Armazenamento</span>
                 <div id="modalStorageOptions" class="option-pills-wrap"></div>
               </div>
 
-              <!-- Simulador de Pagamento -->
+              <!-- Valor e Disponibilidade -->
               <div class="payment-box">
                 <div class="payment-header">
-                  <span class="payment-title">Simulador de Pagamento</span>
+                  <span class="payment-title">Valor</span>
                   <span id="modalStockBadge" class="stock-badge"></span>
                 </div>
-                <div id="modalPaymentTabs" class="payment-tabs"></div>
                 <div class="payment-result">
                   <div id="modalMainPrice" class="payment-main-price"></div>
                   <div id="modalSubPrice" class="payment-sub-price"></div>
@@ -310,7 +346,8 @@
         <div class="modal-footer-bar">
           <button type="button" class="btn btn-whatsapp btn-full" onclick="handleWhatsAppProduct()">
             <svg class="icon-wa" viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M12.031 2C6.51 2 2.02 6.489 2.02 12.011c0 1.766.462 3.49 1.339 5.012L2 22l5.107-1.339a9.953 9.953 0 004.924 1.298h.004c5.52 0 10.01-4.489 10.01-10.011C22.045 6.489 17.555 2 12.031 2zm5.828 14.122c-.245.69-1.43 1.318-1.976 1.398-.498.074-1.147.105-1.852-.118-.428-.136-.978-.32-1.678-.623-2.952-1.275-4.88-4.248-5.028-4.445-.148-.197-1.202-1.599-1.202-3.05 0-1.451.76-2.164 1.03-2.46.27-.295.59-.369.786-.369.197 0 .394.002.566.01.182.009.426-.069.666.508.245.591.836 2.042.91 2.19.074.148.123.32.025.517-.098.197-.148.32-.295.492-.148.172-.31.385-.443.517-.148.148-.301.309-.13.604.172.295.764 1.261 1.641 2.042 1.128 1.006 2.08 1.318 2.375 1.466.295.148.467.123.64-.074.172-.197.738-.861.935-1.156.197-.295.394-.246.664-.148.27.098 1.722.812 2.017.96.295.148.492.221.566.344.074.123.074.713-.172 1.403z"/>
+              <path
+                d="M12.031 2C6.51 2 2.02 6.489 2.02 12.011c0 1.766.462 3.49 1.339 5.012L2 22l5.107-1.339a9.953 9.953 0 004.924 1.298h.004c5.52 0 10.01-4.489 10.01-10.011C22.045 6.489 17.555 2 12.031 2zm5.828 14.122c-.245.69-1.43 1.318-1.976 1.398-.498.074-1.147.105-1.852-.118-.428-.136-.978-.32-1.678-.623-2.952-1.275-4.88-4.248-5.028-4.445-.148-.197-1.202-1.599-1.202-3.05 0-1.451.76-2.164 1.03-2.46.27-.295.59-.369.786-.369.197 0 .394.002.566.01.182.009.426-.069.666.508.245.591.836 2.042.91 2.19.074.148.123.32.025.517-.098.197-.148.32-.295.492-.148.172-.31.385-.443.517-.148.148-.301.309-.13.604.172.295.764 1.261 1.641 2.042 1.128 1.006 2.08 1.318 2.375 1.466.295.148.467.123.64-.074.172-.197.738-.861.935-1.156.197-.295.394-.246.664-.148.27.098 1.722.812 2.017.96.295.148.492.221.566.344.074.123.074.713-.172 1.403z" />
             </svg>
             Consultar no WhatsApp
           </button>
@@ -319,8 +356,9 @@
     </div>
   </div>
 
-  <!-- ==================== MODAL: TRADE-IN ==================== -->
-  <div id="tradeInModal" class="modal-root hidden modal-closed" role="dialog" aria-modal="true" aria-labelledby="tradeInTitle">
+  <!-- ==================== MODAL: TROCA (TRADE-IN) ==================== -->
+  <div id="tradeInModal" class="modal-root hidden modal-closed" role="dialog" aria-modal="true"
+    aria-labelledby="tradeInTitle">
     <div class="modal-backdrop" onclick="closeModal('tradeInModal')"></div>
     <div class="modal-positioner">
       <div class="modal-panel modal-panel-sm modal-padded">
@@ -330,7 +368,8 @@
             <p class="simple-modal-subtitle">Envie os dados do seu aparelho para avaliação rápida.</p>
           </div>
           <button type="button" class="modal-close-btn" onclick="closeModal('tradeInModal')" aria-label="Fechar">
-            <svg class="icon-sm" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+            <svg class="icon-sm" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"
+              aria-hidden="true">
               <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
             </svg>
           </button>
@@ -396,7 +435,8 @@
   </div>
 
   <!-- ==================== SCRIPTS ==================== -->
-  <script src="js/data.js"></script>
-  <script src="js/app.js"></script>
+  <script src="js/data.js?v=6"></script>
+  <script src="js/app.js?v=6"></script>
 </body>
+
 </html>

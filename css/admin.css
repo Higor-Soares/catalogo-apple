@@ -1,9 +1,9 @@
 /* ==========================================================================
-   iPrime — Painel Administrativo (Estilos exclusivos)
+   LZiPhones — Painel Administrativo (Dark Monochrome)
    ========================================================================== */
 
 .admin-body {
-  background-color: #fbfbfd;
+  background-color: var(--bg-base);
   min-height: 100vh;
 }
 
@@ -12,9 +12,9 @@
   position: fixed;
   inset: 0;
   z-index: 100;
-  background-color: rgba(245, 245, 247, 0.92);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
+  background-color: rgba(5, 5, 6, 0.88);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -24,7 +24,7 @@
 .pin-lock-card {
   width: 100%;
   max-width: 360px;
-  background-color: #ffffff;
+  background-color: var(--surface-1);
   border: 1px solid var(--apple-border);
   border-radius: var(--radius-xl);
   padding: 36px 28px;
@@ -33,10 +33,11 @@
 }
 
 .pin-lock-badge {
-  width: 48px;
-  height: 48px;
-  border-radius: 16px;
-  background-color: var(--apple-text);
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background-color: #000000;
+  border: 1px solid rgba(255, 255, 255, 0.22);
   color: #ffffff;
   font-weight: 700;
   font-size: 18px;
@@ -44,6 +45,7 @@
   align-items: center;
   justify-content: center;
   margin: 0 auto 16px;
+  overflow: hidden;
 }
 
 .pin-lock-title {
@@ -81,8 +83,8 @@
 }
 
 .pin-input:focus {
-  border-color: var(--apple-blue);
-  background-color: #ffffff;
+  border-color: var(--border-strong);
+  background-color: var(--surface-3);
 }
 
 .pin-error {
@@ -121,7 +123,7 @@
     left: 0;
     bottom: 0;
     width: 248px;
-    background-color: #ffffff;
+    background-color: var(--surface-1);
     border-right: 1px solid var(--apple-border);
     padding: 20px 16px;
     display: flex;
@@ -163,8 +165,9 @@
 }
 
 .sidebar-nav-btn.active {
-  background-color: var(--apple-text);
-  color: #ffffff;
+  background-color: #ffffff;
+  color: #050506;
+  font-weight: 600;
 }
 
 .sidebar-count-badge {
@@ -173,13 +176,13 @@
   font-weight: 600;
   padding: 2px 8px;
   border-radius: var(--radius-pill);
-  background-color: var(--apple-card);
-  color: var(--apple-text);
+  background-color: var(--surface-2);
+  color: #ffffff;
 }
 
 .sidebar-nav-btn.active .sidebar-count-badge {
-  background-color: rgba(255, 255, 255, 0.2);
-  color: #ffffff;
+  background-color: rgba(5, 5, 6, 0.14);
+  color: #050506;
 }
 
 .sidebar-bottom {
@@ -205,8 +208,8 @@
 }
 
 .sidebar-store-link:hover {
-  background-color: var(--apple-blue);
-  color: #ffffff;
+  background-color: #ffffff;
+  color: #050506;
 }
 
 .sidebar-lock-btn {
@@ -346,7 +349,7 @@
 }
 
 .summary-card-rich {
-  background-color: #ffffff;
+  background-color: var(--surface-1);
   border: 1px solid var(--apple-border);
   border-radius: var(--radius-lg);
   padding: 18px 20px;
@@ -373,7 +376,7 @@
 }
 
 .bento-card {
-  background-color: #ffffff;
+  background-color: var(--surface-1);
   border: 1px solid var(--apple-border);
   border-radius: var(--radius-lg);
   padding: 20px;
@@ -423,7 +426,7 @@
 }
 
 .dist-row:hover {
-  background-color: #ebebef;
+  background-color: var(--surface-3);
 }
 
 .dist-row-head {
@@ -446,7 +449,7 @@
   width: 100%;
   height: 6px;
   border-radius: var(--radius-pill);
-  background-color: rgba(29, 29, 31, 0.08);
+  background-color: rgba(255, 255, 255, 0.1);
   overflow: hidden;
 }
 
@@ -543,7 +546,7 @@
 }
 
 .quick-action-tile:hover {
-  background-color: #ebebef;
+  background-color: var(--surface-3);
   transform: translateY(-1px);
 }
 
@@ -572,30 +575,30 @@
 }
 
 .qa-icon.blue {
-  background-color: rgba(0, 113, 227, 0.12);
-  color: var(--apple-blue);
+  background-color: rgba(255, 255, 255, 0.12);
+  color: #ffffff;
 }
 
 .qa-icon.emerald {
   background-color: var(--emerald-100);
-  color: var(--emerald-700);
+  color: var(--emerald-400);
 }
 
 .qa-icon.dark {
-  background-color: rgba(29, 29, 31, 0.1);
-  color: var(--apple-text);
+  background-color: rgba(255, 255, 255, 0.08);
+  color: #ffffff;
 }
 
 .qa-icon.soft {
-  background-color: #ffffff;
-  color: var(--apple-text);
-  box-shadow: var(--shadow-sm);
+  background-color: var(--surface-3);
+  color: #ffffff;
+  border: 1px solid var(--apple-border);
 }
 
 /* ==================== ABA PRODUTOS ==================== */
 .products-toolbar {
   margin-top: 0;
-  background-color: #ffffff;
+  background-color: var(--surface-1);
   border: 1px solid var(--apple-border);
 }
 
@@ -630,8 +633,8 @@
 }
 
 .hero-star-btn.active {
-  color: #f59e0b;
-  background-color: #fffbeb;
+  color: #fbbf24;
+  background-color: rgba(251, 191, 36, 0.14);
 }
 
 .avail-toggle-pill {
@@ -655,7 +658,7 @@
 }
 
 .avail-toggle-pill.on-order {
-  background-color: #fffbeb;
+  background-color: rgba(251, 191, 36, 0.14);
   color: var(--amber-600);
 }
 
@@ -702,19 +705,20 @@
 }
 
 .hero-select-item:hover {
-  background-color: #ebebef;
+  background-color: var(--surface-3);
 }
 
 .hero-select-item.active {
-  border-color: var(--apple-blue);
-  background-color: rgba(0, 113, 227, 0.05);
+  border-color: #ffffff;
+  background-color: rgba(255, 255, 255, 0.08);
 }
 
 .hero-select-thumb {
   width: 48px;
   height: 54px;
   border-radius: 12px;
-  background-color: #ffffff;
+  background-color: var(--surface-1);
+  border: 1px solid var(--apple-border);
   padding: 6px;
   display: flex;
   align-items: center;
@@ -777,7 +781,7 @@
 }
 
 .settings-card-head {
-  border-bottom: 1px solid rgba(229, 229, 234, 0.7);
+  border-bottom: 1px solid var(--apple-border);
   padding-bottom: 12px;
 }
 
@@ -787,7 +791,7 @@
   justify-content: flex-end;
   gap: 8px;
   padding-top: 12px;
-  border-top: 1px solid rgba(229, 229, 234, 0.7);
+  border-top: 1px solid var(--apple-border);
 }
 
 .rates-grid {
@@ -817,7 +821,8 @@
 }
 
 .rate-sim-chip {
-  background-color: #ffffff;
+  background-color: var(--surface-1);
+  border: 1px solid var(--apple-border);
   border-radius: 10px;
   padding: 8px;
   text-align: center;
@@ -905,7 +910,7 @@
 
 .editor-live-card-slot .product-card {
   pointer-events: none;
-  border: 1px solid rgba(229, 229, 234, 0.8);
+  border: 1px solid var(--apple-border);
 }
 
 .editor-form-col {

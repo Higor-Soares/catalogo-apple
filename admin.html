@@ -3,19 +3,20 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>iPrime — Painel Administrativo</title>
+  <title>LZiPhones — Painel Administrativo</title>
+  <link rel="icon" type="image/png" href="img/logo.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/styles.css" />
-  <link rel="stylesheet" href="css/admin.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css?v=4" />
+  <link rel="stylesheet" href="css/admin.css?v=4" />
 </head>
 <body class="admin-body">
 
   <!-- ==================== TELA DE BLOQUEIO POR PIN (OPCIONAL) ==================== -->
   <div id="pinLockScreen" class="pin-lock-screen hidden" role="dialog" aria-modal="true" aria-labelledby="pinLockTitle">
     <div class="pin-lock-card">
-      <div class="pin-lock-badge" id="pinLogoBadge">iP</div>
+      <div class="pin-lock-badge" id="pinLogoBadge"><img src="img/logo.png" alt="LZiPhones" class="brand-logo-img" /></div>
       <h1 id="pinLockTitle" class="pin-lock-title">Acesso Administrativo</h1>
       <p class="pin-lock-subtitle">Digite o PIN de 4 dígitos para gerenciar o catálogo.</p>
       <form id="pinUnlockForm" onsubmit="handlePinUnlock(event)" class="pin-form">
@@ -45,9 +46,9 @@
     <aside class="admin-sidebar" aria-label="Navegação do painel">
       <div class="sidebar-top">
         <a href="index.html" class="brand-link" title="Ir para a vitrine">
-          <span id="sidebarLogoBadge" class="brand-badge">iP</span>
+          <span id="sidebarLogoBadge" class="brand-badge"><img src="img/logo.png" alt="LZiPhones" class="brand-logo-img" /></span>
           <div class="brand-text">
-            <span id="sidebarStoreName" class="brand-name">iPrime</span>
+            <span id="sidebarStoreName" class="brand-name"><span class="brand-serif">LZ</span>iPhones</span>
             <span class="brand-sub">Painel Admin</span>
           </div>
         </a>
@@ -113,7 +114,7 @@
       <header class="admin-topbar glass-header">
         <div class="admin-topbar-left">
           <a href="index.html" class="brand-link mobile-brand" aria-label="Voltar para a vitrine">
-            <span id="mobileLogoBadge" class="brand-badge">iP</span>
+            <span id="mobileLogoBadge" class="brand-badge"><img src="img/logo.png" alt="LZiPhones" class="brand-logo-img" /></span>
           </a>
           <div>
             <span class="admin-topbar-kicker" id="topbarKicker">Gestão de Catálogo</span>
@@ -248,12 +249,12 @@
                 />
               </div>
 
-              <select id="adminCategoryFilter" class="admin-select-pill" aria-label="Filtrar por categoria">
-                <option value="Todos">Todas as categorias</option>
-                <option value="iPhone">iPhone</option>
-                <option value="MacBook">MacBook</option>
-                <option value="Apple Watch">Apple Watch</option>
-                <option value="Acessórios">Acessórios</option>
+              <select id="adminCategoryFilter" class="admin-select-pill" aria-label="Filtrar por linha">
+                <option value="Todos">Todas as linhas</option>
+                <option value="iPhone 16">iPhone 16</option>
+                <option value="iPhone 15">iPhone 15</option>
+                <option value="iPhone 14">iPhone 14</option>
+                <option value="iPhone 13">iPhone 13</option>
               </select>
 
               <select id="adminConditionFilter" class="admin-select-pill" aria-label="Filtrar por condição">
@@ -265,7 +266,7 @@
               <select id="adminAvailabilityFilter" class="admin-select-pill" aria-label="Filtrar por disponibilidade">
                 <option value="Todos">Estoque: Todos</option>
                 <option value="Pronta entrega">Pronta entrega</option>
-                <option value="Sob encomenda">Sob encomenda</option>
+                <option value="Por encomenda">Por encomenda</option>
               </select>
             </div>
           </div>
@@ -347,12 +348,12 @@
               <div class="form-stack">
                 <div class="form-field">
                   <label for="cfgStoreName" class="field-label">Nome da Loja</label>
-                  <input type="text" id="cfgStoreName" class="field-input" required placeholder="Ex: iPrime" />
+                  <input type="text" id="cfgStoreName" class="field-input" required placeholder="Ex: LZiPhones" />
                 </div>
 
                 <div class="form-field">
                   <label for="cfgStoreSubtitle" class="field-label">Subtítulo da Marca</label>
-                  <input type="text" id="cfgStoreSubtitle" class="field-input" placeholder="Ex: iPhone Catalog" />
+                  <input type="text" id="cfgStoreSubtitle" class="field-input" placeholder="Ex: Catálogo Oficial" />
                 </div>
 
                 <div class="form-field">
@@ -531,10 +532,10 @@
               <div class="form-field">
                 <label for="editCategory" class="field-label">Linha / Categoria *</label>
                 <select id="editCategory" class="field-input" onchange="renderEditorLivePreview()">
-                  <option value="iPhone">iPhone</option>
-                  <option value="MacBook">MacBook</option>
-                  <option value="Apple Watch">Apple Watch</option>
-                  <option value="Acessórios">Acessórios</option>
+                  <option value="iPhone 16">iPhone 16</option>
+                  <option value="iPhone 15">iPhone 15</option>
+                  <option value="iPhone 14">iPhone 14</option>
+                  <option value="iPhone 13">iPhone 13</option>
                 </select>
               </div>
             </div>
@@ -556,7 +557,7 @@
                 <label for="editAvailability" class="field-label">Disponibilidade</label>
                 <select id="editAvailability" class="field-input" onchange="renderEditorLivePreview()">
                   <option value="Pronta entrega">Pronta entrega</option>
-                  <option value="Sob encomenda">Sob encomenda</option>
+                  <option value="Por encomenda">Por encomenda</option>
                 </select>
               </div>
             </div>
@@ -573,27 +574,37 @@
               <textarea id="editDescription" class="field-input field-textarea" rows="2" placeholder="Ex: Design em titânio, chip A18 Pro, câmera 48MP e 1 ano de garantia Apple."></textarea>
             </div>
 
-            <!-- Imagem do Produto -->
+            <!-- Fotos do Produto (Carrossel) -->
             <div class="image-editor-box">
-              <span class="field-label">Imagem do produto</span>
+              <div class="admin-photo-gallery-head">
+                <span class="field-label">Fotos do produto (Carrossel)</span>
+                <span id="editorPhotosCount" class="admin-photo-count">Ilustração automática</span>
+              </div>
               <div class="image-mode-tabs">
-                <button type="button" onclick="setEditorImageMode('svg')" id="imgModeSvg" class="mode-pill">Ilustração automática</button>
-                <button type="button" onclick="setEditorImageMode('url')" id="imgModeUrl" class="mode-pill">Colar URL</button>
-                <button type="button" onclick="setEditorImageMode('upload')" id="imgModeUpload" class="mode-pill">Upload de foto</button>
+                <button type="button" onclick="setEditorImageMode('upload')" id="imgModeUpload" class="mode-pill">Upload de fotos</button>
+                <button type="button" onclick="setEditorImageMode('url')" id="imgModeUrl" class="mode-pill">Adicionar por URL</button>
+                <button type="button" onclick="setEditorImageMode('svg')" id="imgModeSvg" class="mode-pill">Usar ilustração</button>
               </div>
 
               <div id="imgUrlBox" class="hidden">
-                <input type="url" id="editImageUrl" class="field-input field-input-white" oninput="updateEditorImagePreview()" placeholder="https://exemplo.com/iphone.png" />
+                <div class="url-add-row">
+                  <input type="url" id="editImageUrl" class="field-input field-input-white" placeholder="https://exemplo.com/iphone-frente.png" onkeydown="if(event.key==='Enter'){event.preventDefault();addImageUrlToGallery();}" />
+                  <button type="button" class="btn btn-dark btn-xs" onclick="addImageUrlToGallery()">+ Adicionar</button>
+                </div>
+                <p class="field-hint">Cole o link da imagem e clique em "+ Adicionar". Você pode adicionar várias fotos para formar o carrossel.</p>
               </div>
 
               <div id="imgUploadBox" class="hidden">
-                <input type="file" id="editImageFile" class="file-input" accept="image/*" onchange="handleImageUpload(event)" />
-                <p class="field-hint">A foto é comprimida automaticamente para caber no navegador.</p>
+                <input type="file" id="editImageFile" class="file-input" accept="image/*" multiple onchange="handleImageUpload(event)" />
+                <p class="field-hint">Selecione uma ou várias fotos de uma vez (frente, traseira, detalhe). As fotos são otimizadas automaticamente.</p>
               </div>
 
-              <div id="editorImgPreviewWrap" class="img-preview-wrap hidden">
-                <img id="editorImgPreview" src="" alt="Prévia da imagem" class="img-preview-thumb" />
-                <button type="button" class="link-danger" onclick="clearCustomImage()">Remover foto</button>
+              <div id="editorGalleryWrap" class="hidden">
+                <div class="admin-photo-gallery-head" style="margin-bottom:8px;">
+                  <span class="field-hint" style="margin-top:0;">A 1ª foto aparece como capa. Use as setas para reordenar.</span>
+                  <button type="button" class="link-danger" onclick="clearCustomImage()">Remover todas</button>
+                </div>
+                <div id="editorPhotosGallery" class="admin-photo-gallery"></div>
               </div>
             </div>
 
@@ -658,7 +669,7 @@
     </div>
   </div>
 
-  <script src="js/data.js"></script>
-  <script src="js/admin.js"></script>
+  <script src="js/data.js?v=6"></script>
+  <script src="js/admin.js?v=6"></script>
 </body>
 </html>

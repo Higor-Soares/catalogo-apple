@@ -1,8 +1,8 @@
 /* ==========================================================================
-   iPrime — Lógica do Painel Administrativo (admin.html)
+   LZiPhones — Lógica do Painel Administrativo (admin.html)
    ========================================================================== */
 
-const SESSION_UNLOCK_KEY = 'iprime_admin_unlocked_session';
+const SESSION_UNLOCK_KEY = 'lziphones_admin_unlocked_session';
 
 const adminState = {
   tab: 'dashboard', // 'dashboard' | 'products' | 'hero' | 'settings'
@@ -16,8 +16,8 @@ const adminState = {
   availability: 'Todos',
 
   // Estado do Editor de Produto
-  editorImageMode: 'svg', // 'svg' | 'url' | 'upload'
-  editorUploadedDataUrl: '',
+  editorImageMode: 'upload', // 'svg' | 'url' | 'upload'
+  editorImages: [],
   editorColors: [],
 };
 
@@ -93,13 +93,13 @@ function lockAdminPanel() {
 
 // ==================== IDENTIDADE VISUAL NO ADMIN ====================
 function applyAdminBranding() {
-  const name = adminState.settings.storeName || 'iPrime';
-  const initials = name.substring(0, 2).toUpperCase();
-
-  document.getElementById('sidebarStoreName').textContent = name;
-  document.getElementById('sidebarLogoBadge').textContent = initials;
-  document.getElementById('mobileLogoBadge').textContent = initials;
-  document.getElementById('pinLogoBadge').textContent = initials;
+  const name = adminState.settings.storeName || 'LZiPhones';
+  const sidebarNameEl = document.getElementById('sidebarStoreName');
+  if (/^lz/i.test(name.trim())) {
+    sidebarNameEl.innerHTML = `<span class="brand-serif">${escapeHtml(name.trim().slice(0, 2))}</span>${escapeHtml(name.trim().slice(2))}`;
+  } else {
+    sidebarNameEl.textContent = name;
+  }
   document.getElementById('sidebarProductsBadge').textContent = String(adminState.products.length);
   document.title = `${name} — Painel Administrativo`;
 }
@@ -340,7 +340,7 @@ function renderProductsSection() {
             </button>
           </td>
           <td class="admin-price-cell">${priceRange}</td>
-          <td class="admin-variants-cell">${p.storages.length} cap. • ${p.colors.length} cores</td>
+          <td class="admin-variants-cell">${p.storages.length} cap. • ${p.colors.length} cores${getProductImages(p).length > 0 ? ` • ${getProductImages(p).length} ${getProductImages(p).length === 1 ? 'foto' : 'fotos'}` : ''}</td>
           <td class="text-right">
             <div class="admin-row-actions">
               <button type="button" onclick="openProductEditor('${escapeHtml(p.id)}')" class="action-chip edit">Editar</button>
@@ -418,7 +418,7 @@ function setHeroProduct(id) {
 function toggleProductAvailability(id) {
   const p = adminState.products.find((item) => item.id === id);
   if (!p) return;
-  p.availability = p.availability === 'Pronta entrega' ? 'Sob encomenda' : 'Pronta entrega';
+  p.availability = p.availability === 'Pronta entrega' ? 'Por encomenda' : 'Pronta entrega';
   persistProducts();
   renderCurrentTab();
   showAppToast(`${p.name}: ${p.availability}`);
@@ -499,7 +499,7 @@ function renderHeroSection() {
 function renderSettingsSection() {
   const s = adminState.settings;
   document.getElementById('cfgStoreName').value = s.storeName || '';
-  document.getElementById('cfgStoreSubtitle').value = s.storeSubtitle || 'iPhone Catalog';
+  document.getElementById('cfgStoreSubtitle').value = s.storeSubtitle || 'Catálogo Oficial';
   document.getElementById('cfgWhatsapp').value = s.whatsapp || '';
 
   document.getElementById('cfgRate6x').value = s.rates['6x'];
@@ -513,15 +513,15 @@ function renderSettingsSection() {
 
 function updateWhatsappTestLink() {
   const digits = (document.getElementById('cfgWhatsapp').value || adminState.settings.whatsapp || '').replace(/\D/g, '');
-  const store = document.getElementById('cfgStoreName').value.trim() || adminState.settings.storeName || 'iPrime';
+  const store = document.getElementById('cfgStoreName').value.trim() || adminState.settings.storeName || 'LZiPhones';
   const msg = `Olá, ${store}! Mensagem de teste enviada pelo Painel Administrativo.`;
   document.getElementById('testWhatsappLink').href = `https://wa.me/${digits}?text=${encodeURIComponent(msg)}`;
 }
 
 function saveGeneralSettings(e) {
   e.preventDefault();
-  adminState.settings.storeName = document.getElementById('cfgStoreName').value.trim() || 'iPrime';
-  adminState.settings.storeSubtitle = document.getElementById('cfgStoreSubtitle').value.trim() || 'iPhone Catalog';
+  adminState.settings.storeName = document.getElementById('cfgStoreName').value.trim() || 'LZiPhones';
+  adminState.settings.storeSubtitle = document.getElementById('cfgStoreSubtitle').value.trim() || 'Catálogo Oficial';
   adminState.settings.whatsapp = document.getElementById('cfgWhatsapp').value.replace(/\D/g, '') || '5511999999999';
   persistSettings();
   applyAdminBranding();
@@ -643,10 +643,16 @@ function handleImportCatalogJson(e) {
         showAppToast('Arquivo JSON inválido ou sem produtos.');
         return;
       }
-      adminState.products = importedProducts.map((p) => ({
-        ...p,
-        category: normalizeProductCategory(p.category),
-      }));
+      adminState.products = importedProducts.map((p) => {
+        const images = getProductImages(p);
+        return {
+          ...p,
+          category: normalizeProductCategory(p.category, p.name),
+          availability: normalizeProductAvailability(p.availability),
+          images,
+          imageUrl: images[0] || '',
+        };
+      });
       if (parsed.settings && typeof parsed.settings === 'object') {
         adminState.settings = {
           ...DEFAULT_SETTINGS,
@@ -688,7 +694,7 @@ function openProductEditor(productId = null) {
   document.getElementById('editorModalTitle').textContent = isEdit ? 'Editar Produto' : 'Novo Produto';
   document.getElementById('editProductId').value = product ? product.id : '';
   document.getElementById('editName').value = product ? product.name : '';
-  document.getElementById('editCategory').value = product ? normalizeProductCategory(product.category) : 'iPhone';
+  document.getElementById('editCategory').value = product ? normalizeProductCategory(product.category, product.name) : 'iPhone 16';
   document.getElementById('editCondition').value = product ? product.condition : 'Lacrado';
   document.getElementById('editBattery').value = product && product.battery ? product.battery : 95;
   document.getElementById('editAvailability').value = product ? product.availability : 'Pronta entrega';
@@ -696,23 +702,18 @@ function openProductEditor(productId = null) {
   document.getElementById('editDescription').value = product ? product.description || '' : '';
   toggleBatteryField();
 
-  // Imagem
-  adminState.editorUploadedDataUrl = '';
+  // Fotos (Carrossel)
+  adminState.editorImages = product ? [...getProductImages(product)] : [];
   document.getElementById('editImageUrl').value = '';
   document.getElementById('editImageFile').value = '';
 
-  if (product && product.imageUrl) {
-    if (product.imageUrl.startsWith('data:')) {
-      adminState.editorUploadedDataUrl = product.imageUrl;
-      setEditorImageMode('upload');
-    } else {
-      document.getElementById('editImageUrl').value = product.imageUrl;
-      setEditorImageMode('url');
-    }
+  if (adminState.editorImages.length > 0) {
+    const firstIsData = adminState.editorImages[0].startsWith('data:');
+    setEditorImageMode(firstIsData ? 'upload' : 'url');
   } else {
-    setEditorImageMode('svg');
+    setEditorImageMode('upload');
   }
-  updateEditorImagePreview();
+  renderEditorPhotosGallery();
 
   // Armazenamentos
   const storageContainer = document.getElementById('storageRowsContainer');
@@ -740,61 +741,147 @@ function setEditorImageMode(mode) {
   adminState.editorImageMode = mode;
   ['svg', 'url', 'upload'].forEach((m) => {
     const btn = document.getElementById(`imgMode${m.charAt(0).toUpperCase() + m.slice(1)}`);
-    btn.classList.toggle('active', m === mode);
+    if (btn) btn.classList.toggle('active', m === mode);
   });
   document.getElementById('imgUrlBox').classList.toggle('hidden', mode !== 'url');
   document.getElementById('imgUploadBox').classList.toggle('hidden', mode !== 'upload');
-  updateEditorImagePreview();
+  if (mode === 'svg') {
+    adminState.editorImages = [];
+  }
+  renderEditorPhotosGallery();
 }
 
 function handleImageUpload(e) {
-  const file = e.target.files[0];
-  if (!file) return;
-  const reader = new FileReader();
-  reader.onload = (ev) => {
-    const img = new Image();
-    img.onload = () => {
-      const maxDim = 500;
-      let w = img.width;
-      let h = img.height;
-      if (w > h && w > maxDim) {
-        h = (h * maxDim) / w;
-        w = maxDim;
-      } else if (h > maxDim) {
-        w = (w * maxDim) / h;
-        h = maxDim;
-      }
-      const canvas = document.createElement('canvas');
-      canvas.width = w;
-      canvas.height = h;
-      const ctx = canvas.getContext('2d');
-      ctx.drawImage(img, 0, 0, w, h);
-      adminState.editorUploadedDataUrl = canvas.toDataURL('image/webp', 0.8);
-      updateEditorImagePreview();
+  const files = Array.from(e.target.files || []);
+  if (files.length === 0) return;
+
+  let processed = 0;
+  files.forEach((file) => {
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      const img = new Image();
+      img.onload = () => {
+        const maxDim = 720;
+        let w = img.width;
+        let h = img.height;
+        if (w > h && w > maxDim) {
+          h = (h * maxDim) / w;
+          w = maxDim;
+        } else if (h > maxDim) {
+          w = (w * maxDim) / h;
+          h = maxDim;
+        }
+        const canvas = document.createElement('canvas');
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, w, h);
+        const dataUrl = canvas.toDataURL('image/webp', 0.78);
+        adminState.editorImages.push(dataUrl);
+        processed += 1;
+        if (processed === files.length) {
+          renderEditorPhotosGallery();
+          showAppToast(
+            files.length === 1
+              ? 'Foto adicionada ao carrossel!'
+              : `${files.length} fotos adicionadas ao carrossel!`
+          );
+        }
+      };
+      img.src = ev.target.result;
     };
-    img.src = ev.target.result;
-  };
-  reader.readAsDataURL(file);
+    reader.readAsDataURL(file);
+  });
+
+  e.target.value = '';
 }
 
-function updateEditorImagePreview() {
-  const wrap = document.getElementById('editorImgPreviewWrap');
-  const preview = document.getElementById('editorImgPreview');
-  let src = '';
-  if (adminState.editorImageMode === 'url') src = document.getElementById('editImageUrl').value.trim();
-  if (adminState.editorImageMode === 'upload') src = adminState.editorUploadedDataUrl;
-
-  if (src) {
-    preview.src = src;
-    wrap.classList.remove('hidden');
-  } else {
-    wrap.classList.add('hidden');
+function addImageUrlToGallery() {
+  const input = document.getElementById('editImageUrl');
+  const url = input.value.trim();
+  if (!url) {
+    showAppToast('Cole a URL da imagem antes de adicionar.');
+    return;
   }
+  adminState.editorImages.push(url);
+  input.value = '';
+  renderEditorPhotosGallery();
+  showAppToast('Foto adicionada ao carrossel!');
+}
+
+function moveEditorImage(idx, delta) {
+  const target = idx + delta;
+  if (target < 0 || target >= adminState.editorImages.length) return;
+  const copy = [...adminState.editorImages];
+  const [item] = copy.splice(idx, 1);
+  copy.splice(target, 0, item);
+  adminState.editorImages = copy;
+  renderEditorPhotosGallery();
+}
+
+function removeEditorImage(idx) {
+  adminState.editorImages.splice(idx, 1);
+  renderEditorPhotosGallery();
+}
+
+function renderEditorPhotosGallery() {
+  const wrap = document.getElementById('editorGalleryWrap');
+  const gallery = document.getElementById('editorPhotosGallery');
+  const countEl = document.getElementById('editorPhotosCount');
+  const images = adminState.editorImages;
+
+  if (countEl) {
+    countEl.textContent =
+      images.length === 0
+        ? 'Ilustração automática'
+        : `${images.length} ${images.length === 1 ? 'foto' : 'fotos no carrossel'}`;
+  }
+
+  if (images.length === 0) {
+    wrap.classList.add('hidden');
+    gallery.innerHTML = '';
+  } else {
+    wrap.classList.remove('hidden');
+    gallery.innerHTML = images
+      .map(
+        (src, idx) => `
+      <div class="admin-photo-item ${idx === 0 ? 'is-cover' : ''}">
+        <span class="admin-photo-badge">${idx === 0 ? 'Capa' : `#${idx + 1}`}</span>
+        <img src="${escapeHtml(src)}" alt="Foto ${idx + 1}" class="admin-photo-thumb" />
+        <div class="admin-photo-controls">
+          <button
+            type="button"
+            class="admin-photo-ctrl-btn"
+            onclick="moveEditorImage(${idx}, -1)"
+            title="Mover para esquerda"
+            ${idx === 0 ? 'disabled style="opacity:0.3;cursor:default;"' : ''}
+          >‹</button>
+          <button
+            type="button"
+            class="admin-photo-ctrl-btn"
+            onclick="moveEditorImage(${idx}, 1)"
+            title="Mover para direita"
+            ${idx === images.length - 1 ? 'disabled style="opacity:0.3;cursor:default;"' : ''}
+          >›</button>
+          <button
+            type="button"
+            class="admin-photo-ctrl-btn del"
+            onclick="removeEditorImage(${idx})"
+            title="Remover foto"
+            aria-label="Remover foto ${idx + 1}"
+          >&times;</button>
+        </div>
+      </div>
+    `
+      )
+      .join('');
+  }
+
   renderEditorLivePreview();
 }
 
 function clearCustomImage() {
-  adminState.editorUploadedDataUrl = '';
+  adminState.editorImages = [];
   document.getElementById('editImageUrl').value = '';
   document.getElementById('editImageFile').value = '';
   setEditorImageMode('svg');
@@ -898,14 +985,14 @@ function renderEditorLivePreview() {
   if (!slot) return;
 
   const name = document.getElementById('editName').value.trim() || 'iPhone 16 Pro';
-  const category = document.getElementById('editCategory').value || 'iPhone';
+  const category = document.getElementById('editCategory').value || 'iPhone 16';
   const condition = document.getElementById('editCondition').value || 'Lacrado';
   const battery = condition === 'Seminovo' ? Number(document.getElementById('editBattery').value) || 94 : null;
   const availability = document.getElementById('editAvailability').value || 'Pronta entrega';
 
-  let imageUrl = '';
-  if (adminState.editorImageMode === 'url') imageUrl = document.getElementById('editImageUrl').value.trim();
-  if (adminState.editorImageMode === 'upload') imageUrl = adminState.editorUploadedDataUrl;
+  const images = [...adminState.editorImages];
+  const pendingUrl = adminState.editorImageMode === 'url' ? document.getElementById('editImageUrl').value.trim() : '';
+  if (pendingUrl && !images.includes(pendingUrl)) images.push(pendingUrl);
 
   const storageRows = Array.from(document.querySelectorAll('.storage-row'))
     .map((row) => ({
@@ -917,11 +1004,10 @@ function renderEditorLivePreview() {
   const baseStorage = storageRows[0] || { size: '128GB', price: 0 };
   const colors = adminState.editorColors.length > 0 ? adminState.editorColors : [{ name: 'Titânio Natural', hex: '#B9B5AE' }];
   const firstColor = colors[0];
-  const rate12x = (Number(adminState.settings.rates['12x']) || 9.5) / 100;
-  const price12x = (baseStorage.price * (1 + rate12x)) / 12;
   const isSeminovo = condition === 'Seminovo';
+  const isEncomenda = availability.toLowerCase().includes('encomenda');
 
-  const mockProduct = { name, category, imageUrl };
+  const mockProduct = { name, category, images, imageUrl: images[0] || '' };
 
   slot.innerHTML = `
     <article class="product-card">
@@ -930,13 +1016,21 @@ function renderEditorLivePreview() {
           <span class="badge-condition ${isSeminovo ? 'seminovo' : ''}">
             ${isSeminovo && battery ? `Seminovo • ${battery}%` : escapeHtml(condition)}
           </span>
-          <span class="badge-availability">${escapeHtml(availability)}</span>
+          <span class="badge-availability ${isEncomenda ? 'on-order' : 'in-stock'}">${escapeHtml(availability)}</span>
         </div>
 
-        <div class="card-visual-btn">
-          <div class="card-visual-inner">
-            ${renderProductVisual(mockProduct, firstColor.hex)}
+        <div class="card-visual-stage ${images.length > 0 ? 'has-photo' : ''}">
+          <div class="card-visual-btn">
+            <div class="card-visual-inner ${images.length > 0 ? 'is-photo' : ''}" style="height:210px;">
+              ${renderProductVisual(mockProduct, firstColor.hex, 0)}
+            </div>
           </div>
+          ${images.length > 1 ? `
+            <span class="carousel-counter">1/${images.length}</span>
+            <div class="carousel-dots">
+              ${images.map((_, idx) => `<span class="carousel-dot ${idx === 0 ? 'active' : ''}"></span>`).join('')}
+            </div>
+          ` : ''}
         </div>
 
         <div class="card-swatches">
@@ -962,7 +1056,7 @@ function renderEditorLivePreview() {
           ${formatBRL(baseStorage.price)}
           <span class="card-pix-tag">PIX</span>
         </div>
-        <p class="card-installments">ou 12x de ${formatBRLDecimal(price12x)}</p>
+        <p class="card-installments">em até 18x com juros da maquininha</p>
         <div class="card-cta">Ver detalhes</div>
       </div>
     </article>
@@ -980,9 +1074,10 @@ function saveProductFromEditor(e) {
   const featured = document.getElementById('editFeatured').checked;
   const description = document.getElementById('editDescription').value.trim();
 
-  let imageUrl = '';
-  if (adminState.editorImageMode === 'url') imageUrl = document.getElementById('editImageUrl').value.trim();
-  if (adminState.editorImageMode === 'upload') imageUrl = adminState.editorUploadedDataUrl;
+  const images = [...adminState.editorImages];
+  const pendingUrl = adminState.editorImageMode === 'url' ? document.getElementById('editImageUrl').value.trim() : '';
+  if (pendingUrl && !images.includes(pendingUrl)) images.push(pendingUrl);
+  const imageUrl = images[0] || '';
 
   const storages = Array.from(document.querySelectorAll('.storage-row'))
     .map((row) => ({
@@ -1012,6 +1107,7 @@ function saveProductFromEditor(e) {
     featured,
     description,
     imageUrl,
+    images,
     colors: JSON.parse(JSON.stringify(adminState.editorColors)),
     storages,
   };

@@ -1,5 +1,5 @@
 /* ==========================================================================
-   iPrime — Lógica da Vitrine (index.html)
+   LZiPhones — Lógica da Vitrine Simplificada (index.html)
    ========================================================================== */
 
 const state = {
@@ -7,34 +7,23 @@ const state = {
   settings: null,
 
   // Filtros Vitrine
-  category: 'Todos',
+  line: 'Todos',
   condition: 'Todos',
-  storage: 'Todos',
+  availability: 'Todos',
   sort: 'default',
   search: '',
   mobileCols: 2,
   cardColorIndex: {},
+  cardImageIndex: {},
 
   // Modal Detalhes
   activeProduct: null,
   modalColorIdx: 0,
+  modalImageIdx: 0,
   modalStorageIdx: 0,
-  modalPaymentId: 'pix',
 
   lastToastText: '',
 };
-
-// ==================== ÍCONES DE CATEGORIA ====================
-function renderCategoryIcon(icon) {
-  const icons = {
-    all: `<svg class="icon-md" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>`,
-    iphone: `<svg class="icon-md" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="3"/><line x1="10" y1="5.5" x2="14" y2="5.5" stroke-linecap="round"/><line x1="10" y1="18.5" x2="14" y2="18.5" stroke-linecap="round"/></svg>`,
-    macbook: `<svg class="icon-md" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="11" rx="2"/><path d="M2 19h20" stroke-linecap="round"/></svg>`,
-    watch: `<svg class="icon-md" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="6" width="11" height="12" rx="3"/><path d="M9 6V3.5a1 1 0 011-1h4a1 1 0 011 1V6M9 18v2.5a1 1 0 001 1h4a1 1 0 001-1V18" stroke-linecap="round"/><path d="M17.5 10h1.5v3h-1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
-    accessories: `<svg class="icon-md" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13a8 8 0 0116 0v5a2 2 0 01-2 2h-1a2 2 0 01-2-2v-3a2 2 0 012-2h3M4 13v5a2 2 0 002 2h1a2 2 0 002-2v-3a2 2 0 00-2-2H4"/></svg>`,
-  };
-  return icons[icon] || icons.all;
-}
 
 // ==================== CARREGAMENTO ====================
 function loadStoreData() {
@@ -42,114 +31,33 @@ function loadStoreData() {
   state.settings = loadStoredSettings();
 }
 
-// ==================== RENDERIZAÇÃO DA VITRINE ====================
+// ==================== IDENTIDADE VISUAL ====================
+function formatBrandWordmark(name) {
+  const clean = String(name || 'LZiPhones').trim();
+  if (/^lz/i.test(clean)) {
+    return `<span class="brand-serif">${escapeHtml(clean.slice(0, 2))}</span>${escapeHtml(clean.slice(2))}`;
+  }
+  return escapeHtml(clean);
+}
+
 function applyStoreSettingsUI() {
-  const name = state.settings.storeName || 'iPrime';
-  const subtitle = state.settings.storeSubtitle || 'iPhone Catalog';
-  document.getElementById('headerStoreName').textContent = name;
-  document.getElementById('headerStoreSubtitle').textContent = subtitle;
-  document.getElementById('headerLogoBadge').textContent = name.substring(0, 2).toUpperCase();
-  document.getElementById('footerStoreName').textContent = `${name} — Especialistas em iPhone`;
+  const name = (state.settings && state.settings.storeName) || 'LZiPhones';
+  const subtitle = (state.settings && state.settings.storeSubtitle) || 'Catálogo Oficial';
+  const headerNameEl = document.getElementById('headerStoreName');
+  const headerSubEl = document.getElementById('headerStoreSubtitle');
+  const footerNameEl = document.getElementById('footerStoreName');
+  if (headerNameEl) headerNameEl.innerHTML = formatBrandWordmark(name);
+  if (headerSubEl) headerSubEl.textContent = subtitle;
+  if (footerNameEl) footerNameEl.textContent = `${name} — Especialistas em iPhone`;
   document.title = `${name} — Catálogo Oficial de iPhones`;
 }
 
-function renderHero() {
-  const heroSec = document.getElementById('heroSection');
-  if (state.products.length === 0) {
-    heroSec.innerHTML = '';
-    return;
-  }
-
-  const featured = state.products.find((p) => p.featured) || state.products[0];
-  const minPrice = Math.min(...featured.storages.map((s) => s.price));
-  const colorIdx = state.cardColorIndex[featured.id] || 0;
-  const activeColor = featured.colors[colorIdx] || featured.colors[0] || { name: 'Padrão', hex: '#D4BE9F' };
-
-  heroSec.innerHTML = `
-    <div class="hero-card">
-      <div class="hero-grid">
-        <div class="hero-copy">
-          <span class="hero-badge">
-            <span class="hero-badge-dot"></span>
-            Destaque • ${escapeHtml(featured.condition)} • ${escapeHtml(featured.availability)}
-          </span>
-          <h1 class="hero-title">${escapeHtml(featured.name)}</h1>
-          <p class="hero-desc">
-            ${escapeHtml(featured.description || 'Qualidade e garantia Apple com atendimento personalizado.')}
-          </p>
-          <div class="hero-price-row">
-            <span class="hero-price-label">A partir de</span>
-            <span class="hero-price-value">${formatBRL(minPrice)}</span>
-            <span class="pix-pill">no PIX</span>
-          </div>
-          <div class="hero-actions">
-            <button type="button" class="btn btn-primary" onclick="openProductModal('${escapeHtml(featured.id)}')">
-              Ver detalhes
-            </button>
-            <button type="button" class="btn btn-white" onclick="openTradeInModal()">
-              Dar usado na troca
-            </button>
-          </div>
-        </div>
-        <div class="hero-visual-col">
-          <div class="hero-visual-box" onclick="openProductModal('${escapeHtml(featured.id)}')" title="Ver detalhes do ${escapeHtml(featured.name)}">
-            ${renderProductVisual(featured, activeColor.hex)}
-          </div>
-          ${featured.colors.length > 1 ? `
-            <div class="card-swatches" aria-label="Cores do destaque">
-              ${featured.colors.map((c, idx) => `
-                <button
-                  type="button"
-                  onclick="selectCardColor('${escapeHtml(featured.id)}', ${idx})"
-                  title="${escapeHtml(c.name)}"
-                  aria-label="Selecionar cor ${escapeHtml(c.name)}"
-                  class="swatch-dot ${idx === colorIdx ? 'active' : ''}"
-                  style="background-color: ${escapeHtml(c.hex)};"
-                ></button>
-              `).join('')}
-            </div>
-          ` : ''}
-        </div>
-      </div>
-    </div>
-  `;
-}
-
-function renderNavigation() {
-  document.getElementById('desktopNav').innerHTML = HEADER_NAV_ITEMS.map((item) => {
-    const active =
-      item.id === 'iPhone'
-        ? state.category === 'iPhone' || state.category.startsWith('iPhone ')
-        : state.category === item.id;
-    return `
-      <button
-        type="button"
-        onclick="setHeaderCategory('${escapeHtml(item.id)}')"
-        class="nav-pill ${active ? 'active' : ''}"
-      >
-        ${escapeHtml(item.label)}
-      </button>
-    `;
-  }).join('');
-
-  document.getElementById('categoryBar').innerHTML = CATEGORIES.map((cat) => {
-    const active = state.category === cat.id;
-    return `
-      <button
-        type="button"
-        onclick="setCategory('${escapeHtml(cat.id)}')"
-        class="category-card ${active ? 'active' : ''}"
-      >
-        ${renderCategoryIcon(cat.icon)}
-        <span class="category-card-label">${escapeHtml(cat.label)}</span>
-      </button>
-    `;
-  }).join('');
-}
-
+// ==================== RENDERIZAÇÃO DA VITRINE ====================
 function renderConditionChips() {
+  const container = document.getElementById('conditionChips');
+  if (!container) return;
   const conditions = ['Todos', 'Lacrado', 'Seminovo'];
-  document.getElementById('conditionChips').innerHTML = conditions.map((cond) => {
+  container.innerHTML = conditions.map((cond) => {
     const active = state.condition === cond;
     return `
       <button
@@ -169,31 +77,22 @@ function renderProductsGrid() {
   const countEl = document.getElementById('resultsCount');
   const clearBtn = document.getElementById('clearFiltersBtn');
 
-  const payment12x = getPaymentOptions(state.settings).find((o) => o.id === '12x') || { installments: 12, rate: 0.095 };
-
   const filtered = state.products.filter((p) => {
-    if (state.category !== 'Todos') {
-      const catLower = (p.category || '').toLowerCase();
-      const nameLower = (p.name || '').toLowerCase();
-      if (state.category === 'iPhone') {
-        if (!catLower.startsWith('iphone') && !nameLower.includes('iphone')) return false;
-      } else if (state.category === 'MacBook') {
-        if (!catLower.includes('macbook') && !nameLower.includes('macbook')) return false;
-      } else if (state.category === 'Apple Watch') {
-        if (!catLower.includes('watch') && !nameLower.includes('watch')) return false;
-      } else if (p.category !== state.category) {
-        return false;
-      }
-    }
+    if (state.line !== 'Todos' && p.category !== state.line) return false;
     if (state.condition !== 'Todos' && p.condition !== state.condition) return false;
-    if (state.storage !== 'Todos' && !p.storages.some((s) => s.size === state.storage)) return false;
+    if (state.availability !== 'Todos') {
+      const availLower = (p.availability || '').toLowerCase();
+      if (state.availability === 'Pronta entrega' && !availLower.includes('pronta')) return false;
+      if (state.availability === 'Por encomenda' && !availLower.includes('encomenda')) return false;
+    }
     if (state.search.trim() !== '') {
       const q = state.search.trim().toLowerCase();
       const matchName = (p.name || '').toLowerCase().includes(q);
       const matchCat = (p.category || '').toLowerCase().includes(q);
       const matchCond = (p.condition || '').toLowerCase().includes(q);
       const matchColor = (p.colors || []).some((c) => c.name.toLowerCase().includes(q));
-      if (!matchName && !matchCat && !matchCond && !matchColor) return false;
+      const matchStorage = (p.storages || []).some((s) => s.size.toLowerCase().includes(q));
+      if (!matchName && !matchCat && !matchCond && !matchColor && !matchStorage) return false;
     }
     return true;
   });
@@ -204,11 +103,11 @@ function renderProductsGrid() {
     filtered.sort((a, b) => Math.min(...b.storages.map((s) => s.price)) - Math.min(...a.storages.map((s) => s.price)));
   }
 
-  countEl.textContent = `Mostrando ${filtered.length} ${filtered.length === 1 ? 'produto' : 'produtos'}`;
+  countEl.textContent = `Mostrando ${filtered.length} ${filtered.length === 1 ? 'aparelho' : 'aparelhos'}`;
   const hasFilters =
-    state.category !== 'Todos' ||
+    state.line !== 'Todos' ||
     state.condition !== 'Todos' ||
-    state.storage !== 'Todos' ||
+    state.availability !== 'Todos' ||
     state.search.trim() !== '';
   clearBtn.classList.toggle('hidden', !hasFilters);
 
@@ -224,9 +123,13 @@ function renderProductsGrid() {
   grid.innerHTML = filtered.map((p) => {
     const colorIdx = state.cardColorIndex[p.id] || 0;
     const currentColor = p.colors[colorIdx] || p.colors[0] || { name: 'Padrão', hex: '#D4BE9F' };
+    const images = getProductImages(p);
+    const hasCarousel = images.length > 1;
+    const imgIdx = hasCarousel ? ((state.cardImageIndex[p.id] || 0) % images.length + images.length) % images.length : 0;
     const baseStorage = p.storages[0] || { size: '-', price: 0 };
-    const price12x = (baseStorage.price * (1 + payment12x.rate)) / payment12x.installments;
     const isSeminovo = p.condition === 'Seminovo';
+    const isEncomenda = (p.availability || '').toLowerCase().includes('encomenda');
+    const availLabel = isEncomenda ? 'Por encomenda' : (p.availability || 'Pronta entrega');
 
     return `
       <article class="product-card">
@@ -235,16 +138,56 @@ function renderProductsGrid() {
             <span class="badge-condition ${isSeminovo ? 'seminovo' : ''}">
               ${isSeminovo && p.battery ? `Seminovo • ${p.battery}%` : escapeHtml(p.condition)}
             </span>
-            <span class="badge-availability">
-              ${escapeHtml(p.availability)}
+            <span class="badge-availability ${isEncomenda ? 'on-order' : 'in-stock'}">
+              ${escapeHtml(availLabel)}
             </span>
           </div>
 
-          <button type="button" onclick="openProductModal('${escapeHtml(p.id)}')" class="card-visual-btn" aria-label="Ver detalhes de ${escapeHtml(p.name)}">
-            <div class="card-visual-inner">
-              ${renderProductVisual(p, currentColor.hex)}
-            </div>
-          </button>
+          <div
+            class="card-visual-stage ${images.length > 0 ? 'has-photo' : ''}"
+            data-product-id="${escapeHtml(p.id)}"
+            ontouchstart="handleCardTouchStart(event)"
+            ontouchend="handleCardTouchEnd(event, '${escapeHtml(p.id)}')"
+          >
+            <button type="button" onclick="openProductModal('${escapeHtml(p.id)}')" class="card-visual-btn" aria-label="Ver detalhes de ${escapeHtml(p.name)}">
+              <div class="card-visual-inner ${images.length > 0 ? 'is-photo' : ''}">
+                ${renderProductVisual(p, currentColor.hex, imgIdx)}
+              </div>
+            </button>
+            ${hasCarousel ? `
+              <button
+                type="button"
+                class="carousel-nav-btn prev card-carousel-btn"
+                onclick="stepCardImage(event, '${escapeHtml(p.id)}', -1)"
+                aria-label="Foto anterior de ${escapeHtml(p.name)}"
+              >
+                <svg class="icon-sm" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+                </svg>
+              </button>
+              <button
+                type="button"
+                class="carousel-nav-btn next card-carousel-btn"
+                onclick="stepCardImage(event, '${escapeHtml(p.id)}', 1)"
+                aria-label="Próxima foto de ${escapeHtml(p.name)}"
+              >
+                <svg class="icon-sm" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+                </svg>
+              </button>
+              <span class="carousel-counter card-carousel-counter">${imgIdx + 1}/${images.length}</span>
+              <div class="carousel-dots" role="tablist" aria-label="Fotos de ${escapeHtml(p.name)}">
+                ${images.map((_, dotIdx) => `
+                  <button
+                    type="button"
+                    class="carousel-dot ${dotIdx === imgIdx ? 'active' : ''}"
+                    onclick="setCardImage(event, '${escapeHtml(p.id)}', ${dotIdx})"
+                    aria-label="Ver foto ${dotIdx + 1}"
+                  ></button>
+                `).join('')}
+              </div>
+            ` : ''}
+          </div>
 
           <div class="card-swatches">
             ${p.colors.map((c, idx) => `
@@ -272,7 +215,7 @@ function renderProductsGrid() {
             ${formatBRL(baseStorage.price)}
             <span class="card-pix-tag">PIX</span>
           </div>
-          <p class="card-installments">ou 12x de ${formatBRLDecimal(price12x)}</p>
+          <p class="card-installments">em até 18x com juros da maquininha</p>
           <button type="button" onclick="openProductModal('${escapeHtml(p.id)}')" class="card-cta">
             Ver detalhes
           </button>
@@ -284,25 +227,11 @@ function renderProductsGrid() {
 
 function renderStorefront() {
   applyStoreSettingsUI();
-  renderHero();
-  renderNavigation();
   renderConditionChips();
   renderProductsGrid();
 }
 
 // ==================== AÇÕES DA VITRINE ====================
-function setCategory(cat) {
-  state.category = cat;
-  renderNavigation();
-  renderProductsGrid();
-}
-
-function setHeaderCategory(cat) {
-  state.category = state.category === cat ? 'Todos' : cat;
-  renderNavigation();
-  renderProductsGrid();
-}
-
 function setCondition(cond) {
   state.condition = cond;
   renderConditionChips();
@@ -311,7 +240,40 @@ function setCondition(cond) {
 
 function selectCardColor(id, idx) {
   state.cardColorIndex[id] = idx;
-  renderHero();
+  renderProductsGrid();
+}
+
+let touchStartX = 0;
+
+function handleCardTouchStart(e) {
+  if (e.touches && e.touches.length > 0) {
+    touchStartX = e.touches[0].clientX;
+  }
+}
+
+function handleCardTouchEnd(e, id) {
+  if (!e.changedTouches || e.changedTouches.length === 0) return;
+  const diff = e.changedTouches[0].clientX - touchStartX;
+  if (Math.abs(diff) < 35) return;
+  const p = state.products.find((item) => item.id === id);
+  if (!p || getProductImages(p).length <= 1) return;
+  stepCardImage(e, id, diff < 0 ? 1 : -1);
+}
+
+function stepCardImage(e, id, delta) {
+  if (e) e.stopPropagation();
+  const p = state.products.find((item) => item.id === id);
+  if (!p) return;
+  const images = getProductImages(p);
+  if (images.length <= 1) return;
+  const curr = state.cardImageIndex[id] || 0;
+  state.cardImageIndex[id] = ((curr + delta) % images.length + images.length) % images.length;
+  renderProductsGrid();
+}
+
+function setCardImage(e, id, idx) {
+  if (e) e.stopPropagation();
+  state.cardImageIndex[id] = idx;
   renderProductsGrid();
 }
 
@@ -324,12 +286,14 @@ function toggleMobileGrid() {
 }
 
 function resetAllFilters() {
-  state.category = 'Todos';
+  state.line = 'Todos';
   state.condition = 'Todos';
-  state.storage = 'Todos';
+  state.availability = 'Todos';
   state.sort = 'default';
   state.search = '';
-  document.getElementById('storageFilter').value = 'Todos';
+  const availEl = document.getElementById('availabilityFilter');
+  if (availEl) availEl.value = 'Todos';
+  document.getElementById('lineFilter').value = 'Todos';
   document.getElementById('sortFilter').value = 'default';
   document.getElementById('searchInputDesktop').value = '';
   document.getElementById('searchInputMobile').value = '';
@@ -343,31 +307,89 @@ function openProductModal(id) {
   if (!p) return;
   state.activeProduct = p;
   state.modalColorIdx = state.cardColorIndex[p.id] || 0;
+  state.modalImageIdx = state.cardImageIndex[p.id] || 0;
   state.modalStorageIdx = 0;
-  state.modalPaymentId = 'pix';
   renderProductModalContent();
   openModal('productModal');
+}
+
+function stepModalImage(delta) {
+  const p = state.activeProduct;
+  if (!p) return;
+  const images = getProductImages(p);
+  if (images.length <= 1) return;
+  state.modalImageIdx = ((state.modalImageIdx + delta) % images.length + images.length) % images.length;
+  state.cardImageIndex[p.id] = state.modalImageIdx;
+  renderProductModalContent();
+  renderProductsGrid();
+}
+
+function setModalImage(idx) {
+  const p = state.activeProduct;
+  if (!p) return;
+  state.modalImageIdx = idx;
+  state.cardImageIndex[p.id] = idx;
+  renderProductModalContent();
+  renderProductsGrid();
 }
 
 function renderProductModalContent() {
   const p = state.activeProduct;
   if (!p) return;
 
-  const paymentOptions = getPaymentOptions(state.settings);
   const color = p.colors[state.modalColorIdx] || p.colors[0] || { name: 'Padrão', hex: '#D4BE9F' };
   const storage = p.storages[state.modalStorageIdx] || p.storages[0];
-  const payment = paymentOptions.find((opt) => opt.id === state.modalPaymentId) || paymentOptions[0];
 
-  document.getElementById('modalTopTag').textContent = `${p.condition} • ${p.availability}`;
+  const isEncomenda = (p.availability || '').toLowerCase().includes('encomenda');
+  const availLabel = isEncomenda ? 'Por encomenda' : (p.availability || 'Pronta entrega');
+
+  document.getElementById('modalTopTag').textContent = `${p.condition} • ${availLabel}`;
   document.getElementById('modalTitle').textContent = p.name;
   document.getElementById('modalSubtitle').textContent = p.description || '';
 
   const stockEl = document.getElementById('modalStockBadge');
-  stockEl.textContent = `● ${p.availability}`;
-  stockEl.className = `stock-badge ${p.availability === 'Pronta entrega' ? 'in-stock' : 'on-order'}`;
+  stockEl.textContent = `● ${availLabel}`;
+  stockEl.className = `stock-badge ${isEncomenda ? 'on-order' : 'in-stock'}`;
 
-  document.getElementById('modalIllustration').innerHTML = renderProductVisual(p, color.hex);
+  const images = getProductImages(p);
+  const hasCarousel = images.length > 1;
+  const safeImgIdx = hasCarousel ? ((state.modalImageIdx % images.length) + images.length) % images.length : 0;
+
+  const modalIllust = document.getElementById('modalIllustration');
+  modalIllust.className = `product-modal-illustration ${images.length > 0 ? 'is-photo' : ''}`;
+  modalIllust.innerHTML = renderProductVisual(p, color.hex, safeImgIdx);
   document.getElementById('modalSelectedColorLabel').textContent = `Cor: ${color.name}`;
+
+  const prevBtn = document.getElementById('modalPrevImgBtn');
+  const nextBtn = document.getElementById('modalNextImgBtn');
+  const counterEl = document.getElementById('modalImageCounter');
+  const thumbsEl = document.getElementById('modalThumbs');
+
+  if (prevBtn) prevBtn.classList.toggle('hidden', !hasCarousel);
+  if (nextBtn) nextBtn.classList.toggle('hidden', !hasCarousel);
+  if (counterEl) {
+    counterEl.classList.toggle('hidden', !hasCarousel);
+    counterEl.textContent = `${safeImgIdx + 1} / ${images.length}`;
+  }
+  if (thumbsEl) {
+    thumbsEl.classList.toggle('hidden', !hasCarousel);
+    thumbsEl.innerHTML = hasCarousel
+      ? images
+          .map(
+            (url, idx) => `
+          <button
+            type="button"
+            class="modal-thumb-btn ${idx === safeImgIdx ? 'active' : ''}"
+            onclick="setModalImage(${idx})"
+            aria-label="Ver foto ${idx + 1}"
+          >
+            <img src="${escapeHtml(url)}" alt="${escapeHtml(p.name)} foto ${idx + 1}" />
+          </button>
+        `
+          )
+          .join('')
+      : '';
+  }
 
   const semiBlock = document.getElementById('modalSeminovoBlock');
   if (p.condition === 'Seminovo' && p.battery) {
@@ -399,33 +421,14 @@ function renderProductModalContent() {
     </button>
   `).join('');
 
-  document.getElementById('modalPaymentTabs').innerHTML = paymentOptions.map((opt) => `
-    <button
-      type="button"
-      onclick="setModalPayment('${opt.id}')"
-      class="payment-tab ${opt.id === state.modalPaymentId ? 'active' : ''}"
-    >
-      ${opt.label}
-    </button>
-  `).join('');
-
-  const total = storage.price * (1 + payment.rate);
-  const installmentVal = total / payment.installments;
-
-  if (payment.id === 'pix') {
-    document.getElementById('modalMainPrice').textContent = `${formatBRL(storage.price)} no PIX`;
-    document.getElementById('modalSubPrice').textContent = 'Valor à vista com desconto aplicado';
-  } else {
-    document.getElementById('modalMainPrice').textContent = `${payment.installments}x de ${formatBRLDecimal(installmentVal)}`;
-    document.getElementById('modalSubPrice').textContent = `Total parcelado: ${formatBRL(Math.round(total))}`;
-  }
+  document.getElementById('modalMainPrice').textContent = `${formatBRL(storage.price)} no PIX`;
+  document.getElementById('modalSubPrice').textContent = 'em até 18x com juros da maquininha';
 }
 
 function setModalColor(idx) {
   state.modalColorIdx = idx;
   if (state.activeProduct) state.cardColorIndex[state.activeProduct.id] = idx;
   renderProductModalContent();
-  renderHero();
   renderProductsGrid();
 }
 
@@ -434,26 +437,15 @@ function setModalStorage(idx) {
   renderProductModalContent();
 }
 
-function setModalPayment(id) {
-  state.modalPaymentId = id;
-  renderProductModalContent();
-}
-
 function handleWhatsAppProduct() {
   const p = state.activeProduct;
   if (!p) return;
-  const paymentOptions = getPaymentOptions(state.settings);
   const color = p.colors[state.modalColorIdx] || p.colors[0];
   const storage = p.storages[state.modalStorageIdx] || p.storages[0];
-  const payment = paymentOptions.find((opt) => opt.id === state.modalPaymentId) || paymentOptions[0];
-  const total = storage.price * (1 + payment.rate);
-  const payText =
-    payment.id === 'pix'
-      ? `${formatBRL(storage.price)} no PIX`
-      : `${payment.installments}x de ${formatBRLDecimal(total / payment.installments)}`;
+  const payText = `${formatBRL(storage.price)} no PIX`;
 
   const condDetail = p.condition === 'Seminovo' && p.battery ? `${p.condition} (Bateria ${p.battery}%)` : p.condition;
-  const msg = `Olá, ${state.settings.storeName}! Tenho interesse no ${p.name} (${storage.size}) na cor ${color.name} — Condição: ${condDetail}. Pagamento: ${payText}. Está disponível?`;
+  const msg = `Olá, ${state.settings.storeName}! Tenho interesse no ${p.name} (${storage.size}) na cor ${color.name} — Condição: ${condDetail}. Valor: ${payText}. Está disponível?`;
   showWhatsAppToast(msg);
 }
 
@@ -552,8 +544,16 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   // Filtros Vitrine
-  document.getElementById('storageFilter').addEventListener('change', (e) => {
-    state.storage = e.target.value;
+  const availabilityFilterEl = document.getElementById('availabilityFilter');
+  if (availabilityFilterEl) {
+    availabilityFilterEl.addEventListener('change', (e) => {
+      state.availability = e.target.value;
+      renderProductsGrid();
+    });
+  }
+
+  document.getElementById('lineFilter').addEventListener('change', (e) => {
+    state.line = e.target.value;
     renderProductsGrid();
   });
 
@@ -586,10 +586,29 @@ document.addEventListener('DOMContentLoaded', () => {
     document.getElementById('searchInputMobile').focus();
   });
 
-  // Fechar modais com ESC
+  // Swipe touch no carrossel do modal
+  const modalVisualBox = document.getElementById('modalVisualBox');
+  if (modalVisualBox) {
+    let modalTouchX = 0;
+    modalVisualBox.addEventListener('touchstart', (e) => {
+      if (e.touches && e.touches.length > 0) modalTouchX = e.touches[0].clientX;
+    }, { passive: true });
+    modalVisualBox.addEventListener('touchend', (e) => {
+      if (!e.changedTouches || e.changedTouches.length === 0) return;
+      const diff = e.changedTouches[0].clientX - modalTouchX;
+      if (Math.abs(diff) >= 35) {
+        stepModalImage(diff < 0 ? 1 : -1);
+      }
+    }, { passive: true });
+  }
+
+  // Fechar modais com ESC e navegar fotos com setas
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') {
       ['productModal', 'tradeInModal'].forEach(closeModal);
+    } else if (state.activeProduct && !document.getElementById('productModal').classList.contains('hidden')) {
+      if (e.key === 'ArrowLeft') stepModalImage(-1);
+      if (e.key === 'ArrowRight') stepModalImage(1);
     }
   });
 });
