@@ -157,8 +157,9 @@ function renderDashboard() {
       : null;
 
   const minPrices = products
-    .filter((p) => p.storages && p.storages.length > 0)
-    .map((p) => Math.min(...p.storages.map((s) => Number(s.price) || 0)));
+    .filter((p) => !isProductOnOrder(p) && p.storages && p.storages.length > 0)
+    .map((p) => Math.min(...p.storages.map((s) => Number(s.price) || 0)))
+    .filter((price) => price > 0);
   const avgPix = minPrices.length > 0 ? Math.round(minPrices.reduce((a, b) => a + b, 0) / minPrices.length) : 0;
 
   document.getElementById('dashboardKpis').innerHTML = [
@@ -226,7 +227,8 @@ function renderDashboard() {
   }
 
   const featured = products.find((p) => p.featured) || products[0];
-  const minP = Math.min(...featured.storages.map((s) => s.price));
+  const featuredOnOrder = isProductOnOrder(featured);
+  const minP = Math.min(...featured.storages.map((s) => Number(s.price) || 0));
   const firstColor = featured.colors[0] || { hex: '#D4BE9F' };
 
   heroBox.innerHTML = `
@@ -236,7 +238,9 @@ function renderDashboard() {
     <div>
       <div class="dash-hero-name">${escapeHtml(featured.name)}</div>
       <div class="dash-hero-meta">${escapeHtml(featured.condition)} • ${escapeHtml(featured.availability)}</div>
-      <div class="dash-hero-price">A partir de ${formatBRL(minP)} <span class="card-pix-tag">PIX</span></div>
+      <div class="dash-hero-price ${featuredOnOrder ? 'admin-price-consult' : ''}">
+        ${featuredOnOrder ? ON_ORDER_PRICE_TEXT : `A partir de ${formatBRL(minP)} <span class="card-pix-tag">PIX</span>`}
+      </div>
     </div>
     <div class="dash-hero-actions">
       <button type="button" class="btn btn-white btn-sm btn-flex" onclick="openProductEditor('${escapeHtml(featured.id)}')">Editar</button>
@@ -288,12 +292,17 @@ function renderProductsSection() {
   // Tabela Desktop
   tbody.innerHTML = filtered
     .map((p) => {
-      const prices = p.storages.map((s) => s.price);
+      const isEncomenda = isProductOnOrder(p);
+      const prices = p.storages.map((s) => Number(s.price) || 0);
       const minP = Math.min(...prices);
       const maxP = Math.max(...prices);
-      const priceRange = minP === maxP ? formatBRL(minP) : `${formatBRL(minP)} – ${formatBRL(maxP)}`;
+      const priceRange = isEncomenda
+        ? ON_ORDER_PRICE_TEXT
+        : minP === maxP
+          ? formatBRL(minP)
+          : `${formatBRL(minP)} – ${formatBRL(maxP)}`;
       const firstColor = p.colors[0] || { hex: '#D4BE9F' };
-      const inStock = p.availability === 'Pronta entrega';
+      const inStock = !isEncomenda;
 
       return `
         <tr>
@@ -339,7 +348,7 @@ function renderProductsSection() {
               ${escapeHtml(p.availability)}
             </button>
           </td>
-          <td class="admin-price-cell">${priceRange}</td>
+          <td class="admin-price-cell ${isEncomenda ? 'admin-price-consult' : ''}">${priceRange}</td>
           <td class="admin-variants-cell">${p.storages.length} cap. • ${p.colors.length} cores${getProductImages(p).length > 0 ? ` • ${getProductImages(p).length} ${getProductImages(p).length === 1 ? 'foto' : 'fotos'}` : ''}</td>
           <td class="text-right">
             <div class="admin-row-actions">
@@ -356,9 +365,10 @@ function renderProductsSection() {
   // Cards Mobile
   mobileList.innerHTML = filtered
     .map((p) => {
-      const minP = Math.min(...p.storages.map((s) => s.price));
+      const isEncomenda = isProductOnOrder(p);
+      const minP = Math.min(...p.storages.map((s) => Number(s.price) || 0));
       const firstColor = p.colors[0] || { hex: '#D4BE9F' };
-      const inStock = p.availability === 'Pronta entrega';
+      const inStock = !isEncomenda;
 
       return `
         <div class="admin-mobile-card">
@@ -373,7 +383,9 @@ function renderProductsSection() {
               </div>
               <p class="admin-mobile-meta">${escapeHtml(p.category)} • ${escapeHtml(p.condition)}${p.battery ? ` ${p.battery}%` : ''}</p>
               <div style="display:flex;align-items:center;gap:8px;margin-top:4px;flex-wrap:wrap;">
-                <span class="admin-mobile-price" style="margin-top:0;">${formatBRL(minP)} PIX</span>
+                <span class="admin-mobile-price ${isEncomenda ? 'admin-price-consult' : ''}" style="margin-top:0;">
+                  ${isEncomenda ? ON_ORDER_PRICE_TEXT : `${formatBRL(minP)} PIX`}
+                </span>
                 <button type="button" onclick="toggleProductAvailability('${escapeHtml(p.id)}')" class="avail-toggle-pill ${inStock ? 'in-stock' : 'on-order'}">
                   <span class="avail-dot"></span>
                   ${escapeHtml(p.availability)}
@@ -418,7 +430,19 @@ function setHeroProduct(id) {
 function toggleProductAvailability(id) {
   const p = adminState.products.find((item) => item.id === id);
   if (!p) return;
-  p.availability = p.availability === 'Pronta entrega' ? 'Por encomenda' : 'Pronta entrega';
+  const nextAvailability = p.availability === 'Pronta entrega' ? 'Por encomenda' : 'Pronta entrega';
+  if (nextAvailability === 'Pronta entrega') {
+    const hasValidPrices = Array.isArray(p.storages) && p.storages.some((s) => Number(s.price) > 0);
+    if (!hasValidPrices) {
+      openProductEditor(p.id);
+      document.getElementById('editAvailability').value = 'Pronta entrega';
+      togglePriceFieldsByAvailability();
+      renderEditorLivePreview();
+      showAppToast('Informe o preço PIX antes de mudar para Pronta entrega.');
+      return;
+    }
+  }
+  p.availability = nextAvailability;
   persistProducts();
   renderCurrentTab();
   showAppToast(`${p.name}: ${p.availability}`);
@@ -439,7 +463,8 @@ function renderHeroSection() {
 
   editHeroBtn.classList.remove('hidden');
   const featured = adminState.products.find((p) => p.featured) || adminState.products[0];
-  const minPrice = Math.min(...featured.storages.map((s) => s.price));
+  const featuredOnOrder = isProductOnOrder(featured);
+  const minPrice = Math.min(...featured.storages.map((s) => Number(s.price) || 0));
   const firstColor = featured.colors[0] || { hex: '#D4BE9F' };
 
   editHeroBtn.onclick = () => openProductEditor(featured.id);
@@ -457,9 +482,13 @@ function renderHeroSection() {
             ${escapeHtml(featured.description || 'Qualidade e garantia Apple com atendimento personalizado.')}
           </p>
           <div class="hero-price-row">
-            <span class="hero-price-label">A partir de</span>
-            <span class="hero-price-value">${formatBRL(minPrice)}</span>
-            <span class="pix-pill">no PIX</span>
+            ${featuredOnOrder ? `
+              <span class="hero-price-value admin-price-consult">${ON_ORDER_PRICE_TEXT}</span>
+            ` : `
+              <span class="hero-price-label">A partir de</span>
+              <span class="hero-price-value">${formatBRL(minPrice)}</span>
+              <span class="pix-pill">no PIX</span>
+            `}
           </div>
         </div>
         <div class="hero-visual-col">
@@ -473,7 +502,8 @@ function renderHeroSection() {
 
   selectorGrid.innerHTML = adminState.products
     .map((p) => {
-      const pMin = Math.min(...p.storages.map((s) => s.price));
+      const pOnOrder = isProductOnOrder(p);
+      const pMin = Math.min(...p.storages.map((s) => Number(s.price) || 0));
       const pColor = p.colors[0] || { hex: '#D4BE9F' };
       const isHero = p.id === featured.id;
       return `
@@ -487,7 +517,9 @@ function renderHeroSection() {
               ${isHero ? '<span class="hero-tag-mini">Ativo</span>' : ''}
             </div>
             <div class="hero-select-meta">${escapeHtml(p.category)} • ${escapeHtml(p.condition)}</div>
-            <div class="hero-select-price">A partir de ${formatBRL(pMin)} PIX</div>
+            <div class="hero-select-price ${pOnOrder ? 'admin-price-consult' : ''}">
+              ${pOnOrder ? ON_ORDER_PRICE_TEXT : `A partir de ${formatBRL(pMin)} PIX`}
+            </div>
           </div>
         </button>
       `;
@@ -719,7 +751,8 @@ function openProductEditor(productId = null) {
   const storageContainer = document.getElementById('storageRowsContainer');
   storageContainer.innerHTML = '';
   const storages = product && product.storages.length > 0 ? product.storages : [{ size: '128GB', price: 5490 }];
-  storages.forEach((s) => addStorageRow(s.size, s.price));
+  storages.forEach((s) => addStorageRow(s.size, s.price > 0 ? s.price : ''));
+  togglePriceFieldsByAvailability();
 
   // Cores
   adminState.editorColors =
@@ -735,6 +768,28 @@ function openProductEditor(productId = null) {
 function toggleBatteryField() {
   const isSemi = document.getElementById('editCondition').value === 'Seminovo';
   document.getElementById('editBatteryWrap').classList.toggle('hidden', !isSemi);
+}
+
+function togglePriceFieldsByAvailability() {
+  const availability = document.getElementById('editAvailability').value || 'Pronta entrega';
+  const isEncomenda = availability.toLowerCase().includes('encomenda');
+  const labelEl = document.getElementById('storageSubsectionLabel');
+  const hintEl = document.getElementById('storageOnOrderHint');
+
+  if (labelEl) {
+    labelEl.textContent = isEncomenda
+      ? 'Armazenamento / Versão *'
+      : 'Armazenamento / Versão e Preços (PIX) *';
+  }
+  if (hintEl) {
+    hintEl.classList.toggle('hidden', !isEncomenda);
+  }
+
+  document.querySelectorAll('#storageRowsContainer .storage-price').forEach((input) => {
+    input.classList.toggle('hidden', isEncomenda);
+    input.required = !isEncomenda;
+    input.disabled = isEncomenda;
+  });
 }
 
 function setEditorImageMode(mode) {
@@ -889,11 +944,14 @@ function clearCustomImage() {
 
 function addStorageRow(size = '', price = '') {
   const container = document.getElementById('storageRowsContainer');
+  const availability = document.getElementById('editAvailability').value || 'Pronta entrega';
+  const isEncomenda = availability.toLowerCase().includes('encomenda');
+  const priceVal = Number(price) > 0 ? price : '';
   const row = document.createElement('div');
   row.className = 'storage-row';
   row.innerHTML = `
     <input type="text" required placeholder="Ex: 256GB" value="${escapeHtml(size)}" oninput="renderEditorLivePreview()" class="storage-size field-input" />
-    <input type="number" required min="1" step="1" placeholder="Preço PIX (R$)" value="${escapeHtml(price)}" oninput="renderEditorLivePreview()" class="storage-price field-input" />
+    <input type="number" ${isEncomenda ? 'disabled' : 'required'} min="1" step="1" placeholder="Preço PIX (R$)" value="${escapeHtml(priceVal)}" oninput="renderEditorLivePreview()" class="storage-price field-input ${isEncomenda ? 'hidden' : ''}" />
     <button type="button" onclick="removeStorageRow(this)" class="btn-remove-row" title="Remover linha" aria-label="Remover opção de armazenamento">
       <svg class="icon-sm" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
         <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
@@ -907,7 +965,7 @@ function addStorageRow(size = '', price = '') {
 function removeStorageRow(btn) {
   const container = document.getElementById('storageRowsContainer');
   if (container.children.length <= 1) {
-    showAppToast('Mantenha pelo menos uma opção de preço.');
+    showAppToast('Mantenha pelo menos uma opção de armazenamento.');
     return;
   }
   btn.closest('.storage-row').remove();
@@ -1052,12 +1110,22 @@ function renderEditorLivePreview() {
       </div>
 
       <div class="card-footer">
-        <div class="card-price">
-          ${formatBRL(baseStorage.price)}
-          <span class="card-pix-tag">PIX</span>
-        </div>
-        <p class="card-installments">em até 18x com juros da maquininha</p>
+        ${isEncomenda ? `
+          <div class="card-price card-price-consult">${ON_ORDER_PRICE_TEXT}</div>
+        ` : `
+          <div class="card-price">
+            ${formatBRL(baseStorage.price)}
+            <span class="card-pix-tag">PIX</span>
+          </div>
+          <p class="card-installments">em até 18x com juros da maquininha</p>
+        `}
         <div class="card-cta">Ver detalhes</div>
+        <div class="card-wa-cta">
+          <svg class="icon-wa-sm" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12.031 2C6.51 2 2.02 6.489 2.02 12.011c0 1.766.462 3.49 1.339 5.012L2 22l5.107-1.339a9.953 9.953 0 004.924 1.298h.004c5.52 0 10.01-4.489 10.01-10.011C22.045 6.489 17.555 2 12.031 2zm5.828 14.122c-.245.69-1.43 1.318-1.976 1.398-.498.074-1.147.105-1.852-.118-.428-.136-.978-.32-1.678-.623-2.952-1.275-4.88-4.248-5.028-4.445-.148-.197-1.202-1.599-1.202-3.05 0-1.451.76-2.164 1.03-2.46.27-.295.59-.369.786-.369.197 0 .394.002.566.01.182.009.426-.069.666.508.245.591.836 2.042.91 2.19.074.148.123.32.025.517-.098.197-.148.32-.295.492-.148.172-.31.385-.443.517-.148.148-.301.309-.13.604.172.295.764 1.261 1.641 2.042 1.128 1.006 2.08 1.318 2.375 1.466.295.148.467.123.64-.074.172-.197.738-.861.935-1.156.197-.295.394-.246.664-.148.27.098 1.722.812 2.017.96.295.148.492.221.566.344.074.123.074.713-.172 1.403z" />
+          </svg>
+          WhatsApp
+        </div>
       </div>
     </article>
   `;
@@ -1079,15 +1147,20 @@ function saveProductFromEditor(e) {
   if (pendingUrl && !images.includes(pendingUrl)) images.push(pendingUrl);
   const imageUrl = images[0] || '';
 
+  const isEncomenda = availability.toLowerCase().includes('encomenda');
   const storages = Array.from(document.querySelectorAll('.storage-row'))
     .map((row) => ({
       size: row.querySelector('.storage-size').value.trim(),
-      price: Number(row.querySelector('.storage-price').value),
+      price: isEncomenda ? 0 : Number(row.querySelector('.storage-price').value),
     }))
-    .filter((s) => s.size && s.price > 0);
+    .filter((s) => s.size && (isEncomenda || s.price > 0));
 
   if (storages.length === 0) {
-    showAppToast('Adicione pelo menos um armazenamento e preço válido.');
+    showAppToast(
+      isEncomenda
+        ? 'Adicione pelo menos uma opção de armazenamento.'
+        : 'Adicione pelo menos um armazenamento e preço válido.'
+    );
     return;
   }
 

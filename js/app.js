@@ -52,6 +52,22 @@ function applyStoreSettingsUI() {
   document.title = `${name} — Catálogo Oficial de iPhones`;
 }
 
+function buildProductWhatsAppMessage(p, color, storage) {
+  const safeColor = color || { name: 'Padrão' };
+  const safeStorage = storage || { size: '-', price: 0 };
+  const isEncomenda = isProductOnOrder(p);
+  const condDetail = p.condition === 'Seminovo' && p.battery ? `${p.condition} (Bateria ${p.battery}%)` : p.condition;
+  const storeName = (state.settings && state.settings.storeName) || 'LZiPhones';
+  return isEncomenda
+    ? `Olá, ${storeName}! Tenho interesse no ${p.name} (${safeStorage.size}) na cor ${safeColor.name} — Condição: ${condDetail} (Por encomenda). Gostaria de consultar o preço com o vendedor.`
+    : `Olá, ${storeName}! Tenho interesse no ${p.name} (${safeStorage.size}) na cor ${safeColor.name} — Condição: ${condDetail}. Valor: ${formatBRL(safeStorage.price)} no PIX. Está disponível?`;
+}
+
+function buildWhatsAppUrl(message) {
+  const digits = ((state.settings && state.settings.whatsapp) || DEFAULT_SETTINGS.whatsapp).replace(/\D/g, '');
+  return `https://wa.me/${digits}?text=${encodeURIComponent(message)}`;
+}
+
 // ==================== RENDERIZAÇÃO DA VITRINE ====================
 function renderConditionChips() {
   const container = document.getElementById('conditionChips');
@@ -97,10 +113,17 @@ function renderProductsGrid() {
     return true;
   });
 
-  if (state.sort === 'price-asc') {
-    filtered.sort((a, b) => Math.min(...a.storages.map((s) => s.price)) - Math.min(...b.storages.map((s) => s.price)));
-  } else if (state.sort === 'price-desc') {
-    filtered.sort((a, b) => Math.min(...b.storages.map((s) => s.price)) - Math.min(...a.storages.map((s) => s.price)));
+  if (state.sort === 'price-asc' || state.sort === 'price-desc') {
+    filtered.sort((a, b) => {
+      const aOnOrder = isProductOnOrder(a);
+      const bOnOrder = isProductOnOrder(b);
+      if (aOnOrder && bOnOrder) return 0;
+      if (aOnOrder) return 1;
+      if (bOnOrder) return -1;
+      const aMin = Math.min(...a.storages.map((s) => Number(s.price) || 0));
+      const bMin = Math.min(...b.storages.map((s) => Number(s.price) || 0));
+      return state.sort === 'price-asc' ? aMin - bMin : bMin - aMin;
+    });
   }
 
   countEl.textContent = `Mostrando ${filtered.length} ${filtered.length === 1 ? 'aparelho' : 'aparelhos'}`;
@@ -128,8 +151,9 @@ function renderProductsGrid() {
     const imgIdx = hasCarousel ? ((state.cardImageIndex[p.id] || 0) % images.length + images.length) % images.length : 0;
     const baseStorage = p.storages[0] || { size: '-', price: 0 };
     const isSeminovo = p.condition === 'Seminovo';
-    const isEncomenda = (p.availability || '').toLowerCase().includes('encomenda');
+    const isEncomenda = isProductOnOrder(p);
     const availLabel = isEncomenda ? 'Por encomenda' : (p.availability || 'Pronta entrega');
+    const waHref = buildWhatsAppUrl(buildProductWhatsAppMessage(p, currentColor, baseStorage));
 
     return `
       <article class="product-card">
@@ -211,14 +235,30 @@ function renderProductsGrid() {
         </div>
 
         <div class="card-footer">
-          <div class="card-price">
-            ${formatBRL(baseStorage.price)}
-            <span class="card-pix-tag">PIX</span>
-          </div>
-          <p class="card-installments">em até 18x com juros da maquininha</p>
+          ${isEncomenda ? `
+            <div class="card-price card-price-consult">${ON_ORDER_PRICE_TEXT}</div>
+          ` : `
+            <div class="card-price">
+              ${formatBRL(baseStorage.price)}
+              <span class="card-pix-tag">PIX</span>
+            </div>
+            <p class="card-installments">em até 18x com juros da maquininha</p>
+          `}
           <button type="button" onclick="openProductModal('${escapeHtml(p.id)}')" class="card-cta">
             Ver detalhes
           </button>
+          <a
+            href="${escapeHtml(waHref)}"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="card-wa-cta"
+            aria-label="Falar no WhatsApp sobre ${escapeHtml(p.name)}"
+          >
+            <svg class="icon-wa-sm" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12.031 2C6.51 2 2.02 6.489 2.02 12.011c0 1.766.462 3.49 1.339 5.012L2 22l5.107-1.339a9.953 9.953 0 004.924 1.298h.004c5.52 0 10.01-4.489 10.01-10.011C22.045 6.489 17.555 2 12.031 2zm5.828 14.122c-.245.69-1.43 1.318-1.976 1.398-.498.074-1.147.105-1.852-.118-.428-.136-.978-.32-1.678-.623-2.952-1.275-4.88-4.248-5.028-4.445-.148-.197-1.202-1.599-1.202-3.05 0-1.451.76-2.164 1.03-2.46.27-.295.59-.369.786-.369.197 0 .394.002.566.01.182.009.426-.069.666.508.245.591.836 2.042.91 2.19.074.148.123.32.025.517-.098.197-.148.32-.295.492-.148.172-.31.385-.443.517-.148.148-.301.309-.13.604.172.295.764 1.261 1.641 2.042 1.128 1.006 2.08 1.318 2.375 1.466.295.148.467.123.64-.074.172-.197.738-.861.935-1.156.197-.295.394-.246.664-.148.27.098 1.722.812 2.017.96.295.148.492.221.566.344.074.123.074.713-.172 1.403z" />
+            </svg>
+            WhatsApp
+          </a>
         </div>
       </article>
     `;
@@ -340,7 +380,7 @@ function renderProductModalContent() {
   const color = p.colors[state.modalColorIdx] || p.colors[0] || { name: 'Padrão', hex: '#D4BE9F' };
   const storage = p.storages[state.modalStorageIdx] || p.storages[0];
 
-  const isEncomenda = (p.availability || '').toLowerCase().includes('encomenda');
+  const isEncomenda = isProductOnOrder(p);
   const availLabel = isEncomenda ? 'Por encomenda' : (p.availability || 'Pronta entrega');
 
   document.getElementById('modalTopTag').textContent = `${p.condition} • ${availLabel}`;
@@ -421,8 +461,19 @@ function renderProductModalContent() {
     </button>
   `).join('');
 
-  document.getElementById('modalMainPrice').textContent = `${formatBRL(storage.price)} no PIX`;
-  document.getElementById('modalSubPrice').textContent = 'em até 18x com juros da maquininha';
+  const mainPriceEl = document.getElementById('modalMainPrice');
+  const subPriceEl = document.getElementById('modalSubPrice');
+  if (isEncomenda) {
+    mainPriceEl.textContent = ON_ORDER_PRICE_TEXT;
+    mainPriceEl.classList.add('is-consult');
+    subPriceEl.textContent = '';
+    subPriceEl.classList.add('hidden');
+  } else {
+    mainPriceEl.textContent = `${formatBRL(storage.price)} no PIX`;
+    mainPriceEl.classList.remove('is-consult');
+    subPriceEl.textContent = 'em até 18x com juros da maquininha';
+    subPriceEl.classList.remove('hidden');
+  }
 }
 
 function setModalColor(idx) {
@@ -442,10 +493,7 @@ function handleWhatsAppProduct() {
   if (!p) return;
   const color = p.colors[state.modalColorIdx] || p.colors[0];
   const storage = p.storages[state.modalStorageIdx] || p.storages[0];
-  const payText = `${formatBRL(storage.price)} no PIX`;
-
-  const condDetail = p.condition === 'Seminovo' && p.battery ? `${p.condition} (Bateria ${p.battery}%)` : p.condition;
-  const msg = `Olá, ${state.settings.storeName}! Tenho interesse no ${p.name} (${storage.size}) na cor ${color.name} — Condição: ${condDetail}. Valor: ${payText}. Está disponível?`;
+  const msg = buildProductWhatsAppMessage(p, color, storage);
   showWhatsAppToast(msg);
 }
 

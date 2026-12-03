@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/styles.css?v=4" />
+  <link rel="stylesheet" href="css/styles.css?v=6" />
   <link rel="stylesheet" href="css/admin.css?v=4" />
 </head>
 <body class="admin-body">
@@ -555,7 +555,7 @@
               </div>
               <div class="form-field">
                 <label for="editAvailability" class="field-label">Disponibilidade</label>
-                <select id="editAvailability" class="field-input" onchange="renderEditorLivePreview()">
+                <select id="editAvailability" class="field-input" onchange="togglePriceFieldsByAvailability(); renderEditorLivePreview();">
                   <option value="Pronta entrega">Pronta entrega</option>
                   <option value="Por encomenda">Por encomenda</option>
                 </select>
@@ -611,9 +611,12 @@
             <!-- Armazenamento & Preços (PIX) -->
             <div class="editor-subsection">
               <div class="subsection-header">
-                <span class="field-label">Armazenamento / Versão e Preços (PIX) *</span>
+                <span id="storageSubsectionLabel" class="field-label">Armazenamento / Versão e Preços (PIX) *</span>
                 <button type="button" class="link-primary" onclick="addStorageRow()">+ Adicionar opção</button>
               </div>
+              <p id="storageOnOrderHint" class="field-hint hidden" style="margin-top:0;">
+                Produtos por encomenda não exibem preço na vitrine — será exibido "Consultar preço com vendedor".
+              </p>
               <div id="storageRowsContainer" class="storage-rows"></div>
             </div>
 
@@ -669,7 +672,7 @@
     </div>
   </div>
 
-  <script src="js/data.js?v=6"></script>
-  <script src="js/admin.js?v=6"></script>
+  <script src="js/data.js?v=7"></script>
+  <script src="js/admin.js?v=8"></script>
 </body>
 </html>

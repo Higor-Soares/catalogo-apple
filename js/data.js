@@ -7,6 +7,8 @@ const STORAGE_KEY_SETTINGS = 'lziphones_catalog_settings_v1';
 
 const PRODUCT_CATEGORIES = ['iPhone 16', 'iPhone 15', 'iPhone 14', 'iPhone 13'];
 
+const ON_ORDER_PRICE_TEXT = 'Consultar preço com vendedor';
+
 const APPLE_COLOR_PRESETS = [
   { name: 'Titânio Deserto', hex: '#D4BE9F' },
   { name: 'Titânio Natural', hex: '#B9B5AE' },
@@ -101,9 +103,9 @@ const DEFAULT_PRODUCTS = [
       { name: 'Rosa', hex: '#F1B6D4' },
     ],
     storages: [
-      { size: '128GB', price: 4890 },
-      { size: '256GB', price: 5590 },
-      { size: '512GB', price: 6490 },
+      { size: '128GB', price: 0 },
+      { size: '256GB', price: 0 },
+      { size: '512GB', price: 0 },
     ],
   },
   {
@@ -165,8 +167,8 @@ const DEFAULT_PRODUCTS = [
       { name: 'Verde', hex: '#C7D6C5' },
     ],
     storages: [
-      { size: '128GB', price: 4190 },
-      { size: '256GB', price: 4790 },
+      { size: '128GB', price: 0 },
+      { size: '256GB', price: 0 },
     ],
   },
   {
@@ -266,6 +268,10 @@ function normalizeProductAvailability(availability) {
   const val = String(availability || '').trim().toLowerCase();
   if (val.includes('encomenda')) return 'Por encomenda';
   return 'Pronta entrega';
+}
+
+function isProductOnOrder(product) {
+  return Boolean(product && String(product.availability || '').toLowerCase().includes('encomenda'));
 }
 
 function getProductImages(product) {

@@ -184,6 +184,13 @@ svg {
   flex-shrink: 0;
 }
 
+.icon-wa-sm {
+  width: 15px;
+  height: 15px;
+  fill: currentColor;
+  flex-shrink: 0;
+}
+
 .icon-muted {
   color: var(--apple-muted);
 }
@@ -1374,6 +1381,21 @@ svg {
   }
 }
 
+.card-price-consult {
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 1.35;
+  color: var(--amber-600);
+  padding: 6px 0 4px;
+}
+
+@media (min-width: 640px) {
+  .card-price-consult {
+    font-size: 14px;
+  }
+}
+
 .card-pix-tag {
   font-size: 10px;
   font-weight: 600;
@@ -1418,6 +1440,38 @@ svg {
   background-color: #ffffff;
   color: #050506;
   border-color: #ffffff;
+}
+
+.card-wa-cta {
+  margin-top: 8px;
+  width: 100%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 9px 12px;
+  border-radius: var(--radius-pill);
+  background-color: var(--apple-wa);
+  color: #041d0c;
+  font-size: 12px;
+  font-weight: 700;
+  transition: background-color 0.2s ease, color 0.2s ease, transform 0.15s ease;
+}
+
+@media (min-width: 640px) {
+  .card-wa-cta {
+    padding: 10px 14px;
+    font-size: 13px;
+  }
+}
+
+.card-wa-cta:hover {
+  background-color: var(--apple-wa-hover);
+  color: #ffffff;
+}
+
+.card-wa-cta:active {
+  transform: scale(0.98);
 }
 
 /* Estado Vazio */
@@ -1772,6 +1826,12 @@ svg {
 .admin-price-cell {
   font-weight: 600;
   color: #ffffff;
+}
+
+.admin-price-consult {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--amber-600);
 }
 
 .admin-variants-cell {
@@ -2475,6 +2535,13 @@ svg {
   font-weight: 700;
   letter-spacing: -0.025em;
   color: #ffffff;
+}
+
+.payment-main-price.is-consult {
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--amber-600);
 }
 
 .payment-sub-price {
