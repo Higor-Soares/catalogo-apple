@@ -28,7 +28,7 @@ const APPLE_COLOR_PRESETS = [
 ];
 
 const DEFAULT_SETTINGS = {
-  storeName: 'LZiPhones',
+  storeName: 'iPhone',
   storeSubtitle: 'Catálogo Oficial',
   whatsapp: '5511999999999',
   rates: {
@@ -323,9 +323,12 @@ function loadStoredSettings() {
     const saved = localStorage.getItem(STORAGE_KEY_SETTINGS);
     if (saved) {
       const parsed = JSON.parse(saved);
+      const rawName = String(parsed.storeName || '').trim();
+      const storeName = !rawName || /^lziphones$/i.test(rawName) ? DEFAULT_SETTINGS.storeName : rawName;
       return {
         ...DEFAULT_SETTINGS,
         ...parsed,
+        storeName,
         rates: {
           ...DEFAULT_SETTINGS.rates,
           ...(parsed.rates || {}),

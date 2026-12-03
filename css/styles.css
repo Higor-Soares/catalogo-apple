@@ -627,6 +627,20 @@ svg {
   background-color: #000000;
 }
 
+.brand-banner-title {
+  font-size: 32px;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+  color: #ffffff;
+}
+
+@media (min-width: 640px) {
+  .brand-banner-title {
+    font-size: 40px;
+  }
+}
+
 .brand-divider {
   margin-top: 18px;
   display: flex;

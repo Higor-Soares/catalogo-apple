@@ -3,12 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>LZiPhones — Painel Administrativo</title>
-  <link rel="icon" type="image/png" href="img/logo.png" />
+  <title>iPhone — Painel Administrativo</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/styles.css?v=6" />
+  <link rel="stylesheet" href="css/styles.css?v=7" />
   <link rel="stylesheet" href="css/admin.css?v=4" />
 </head>
 <body class="admin-body">
@@ -16,7 +15,6 @@
   <!-- ==================== TELA DE BLOQUEIO POR PIN (OPCIONAL) ==================== -->
   <div id="pinLockScreen" class="pin-lock-screen hidden" role="dialog" aria-modal="true" aria-labelledby="pinLockTitle">
     <div class="pin-lock-card">
-      <div class="pin-lock-badge" id="pinLogoBadge"><img src="img/logo.png" alt="LZiPhones" class="brand-logo-img" /></div>
       <h1 id="pinLockTitle" class="pin-lock-title">Acesso Administrativo</h1>
       <p class="pin-lock-subtitle">Digite o PIN de 4 dígitos para gerenciar o catálogo.</p>
       <form id="pinUnlockForm" onsubmit="handlePinUnlock(event)" class="pin-form">
@@ -46,9 +44,8 @@
     <aside class="admin-sidebar" aria-label="Navegação do painel">
       <div class="sidebar-top">
         <a href="index.html" class="brand-link" title="Ir para a vitrine">
-          <span id="sidebarLogoBadge" class="brand-badge"><img src="img/logo.png" alt="LZiPhones" class="brand-logo-img" /></span>
           <div class="brand-text">
-            <span id="sidebarStoreName" class="brand-name"><span class="brand-serif">LZ</span>iPhones</span>
+            <span id="sidebarStoreName" class="brand-name">iPhone</span>
             <span class="brand-sub">Painel Admin</span>
           </div>
         </a>
@@ -113,9 +110,6 @@
       <!-- TOPBAR FIXA DO ADMIN -->
       <header class="admin-topbar glass-header">
         <div class="admin-topbar-left">
-          <a href="index.html" class="brand-link mobile-brand" aria-label="Voltar para a vitrine">
-            <span id="mobileLogoBadge" class="brand-badge"><img src="img/logo.png" alt="LZiPhones" class="brand-logo-img" /></span>
-          </a>
           <div>
             <span class="admin-topbar-kicker" id="topbarKicker">Gestão de Catálogo</span>
             <h1 class="admin-topbar-title" id="topbarTitle">Visão Geral</h1>
@@ -348,7 +342,7 @@
               <div class="form-stack">
                 <div class="form-field">
                   <label for="cfgStoreName" class="field-label">Nome da Loja</label>
-                  <input type="text" id="cfgStoreName" class="field-input" required placeholder="Ex: LZiPhones" />
+                  <input type="text" id="cfgStoreName" class="field-input" required placeholder="Ex: iPhone" />
                 </div>
 
                 <div class="form-field">
@@ -672,7 +666,7 @@
     </div>
   </div>
 
-  <script src="js/data.js?v=7"></script>
-  <script src="js/admin.js?v=8"></script>
+  <script src="js/data.js?v=8"></script>
+  <script src="js/admin.js?v=9"></script>
 </body>
 </html>

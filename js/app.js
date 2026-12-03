@@ -32,24 +32,16 @@ function loadStoreData() {
 }
 
 // ==================== IDENTIDADE VISUAL ====================
-function formatBrandWordmark(name) {
-  const clean = String(name || 'LZiPhones').trim();
-  if (/^lz/i.test(clean)) {
-    return `<span class="brand-serif">${escapeHtml(clean.slice(0, 2))}</span>${escapeHtml(clean.slice(2))}`;
-  }
-  return escapeHtml(clean);
-}
-
 function applyStoreSettingsUI() {
-  const name = (state.settings && state.settings.storeName) || 'LZiPhones';
+  const name = (state.settings && state.settings.storeName) || 'iPhone';
   const subtitle = (state.settings && state.settings.storeSubtitle) || 'Catálogo Oficial';
   const headerNameEl = document.getElementById('headerStoreName');
   const headerSubEl = document.getElementById('headerStoreSubtitle');
   const footerNameEl = document.getElementById('footerStoreName');
-  if (headerNameEl) headerNameEl.innerHTML = formatBrandWordmark(name);
+  if (headerNameEl) headerNameEl.textContent = name;
   if (headerSubEl) headerSubEl.textContent = subtitle;
-  if (footerNameEl) footerNameEl.textContent = `${name} — Especialistas em iPhone`;
-  document.title = `${name} — Catálogo Oficial de iPhones`;
+  if (footerNameEl) footerNameEl.textContent = name;
+  document.title = `${name} — ${subtitle}`;
 }
 
 function buildProductWhatsAppMessage(p, color, storage) {
@@ -57,10 +49,9 @@ function buildProductWhatsAppMessage(p, color, storage) {
   const safeStorage = storage || { size: '-', price: 0 };
   const isEncomenda = isProductOnOrder(p);
   const condDetail = p.condition === 'Seminovo' && p.battery ? `${p.condition} (Bateria ${p.battery}%)` : p.condition;
-  const storeName = (state.settings && state.settings.storeName) || 'LZiPhones';
   return isEncomenda
-    ? `Olá, ${storeName}! Tenho interesse no ${p.name} (${safeStorage.size}) na cor ${safeColor.name} — Condição: ${condDetail} (Por encomenda). Gostaria de consultar o preço com o vendedor.`
-    : `Olá, ${storeName}! Tenho interesse no ${p.name} (${safeStorage.size}) na cor ${safeColor.name} — Condição: ${condDetail}. Valor: ${formatBRL(safeStorage.price)} no PIX. Está disponível?`;
+    ? `Olá! Tenho interesse no ${p.name} (${safeStorage.size}) na cor ${safeColor.name} — Condição: ${condDetail} (Por encomenda). Gostaria de consultar o preço com o vendedor.`
+    : `Olá! Tenho interesse no ${p.name} (${safeStorage.size}) na cor ${safeColor.name} — Condição: ${condDetail}. Valor: ${formatBRL(safeStorage.price)} no PIX. Está disponível?`;
 }
 
 function buildWhatsAppUrl(message) {
@@ -509,7 +500,7 @@ function handleTradeInSubmit(e) {
   const battery = document.getElementById('tiBattery').value;
   const condition = document.getElementById('tiCondition').value;
 
-  const msg = `Olá, ${state.settings.storeName}! Gostaria de avaliar meu aparelho para troca (Trade-in): ${model} de ${storage}, bateria em ${battery}%, estado: ${condition}.`;
+  const msg = `Olá! Gostaria de avaliar meu aparelho para troca (Trade-in): ${model} de ${storage}, bateria em ${battery}%, estado: ${condition}.`;
   closeModal('tradeInModal');
   showWhatsAppToast(msg);
 }

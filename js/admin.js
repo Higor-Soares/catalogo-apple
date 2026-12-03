@@ -93,13 +93,9 @@ function lockAdminPanel() {
 
 // ==================== IDENTIDADE VISUAL NO ADMIN ====================
 function applyAdminBranding() {
-  const name = adminState.settings.storeName || 'LZiPhones';
+  const name = adminState.settings.storeName || 'iPhone';
   const sidebarNameEl = document.getElementById('sidebarStoreName');
-  if (/^lz/i.test(name.trim())) {
-    sidebarNameEl.innerHTML = `<span class="brand-serif">${escapeHtml(name.trim().slice(0, 2))}</span>${escapeHtml(name.trim().slice(2))}`;
-  } else {
-    sidebarNameEl.textContent = name;
-  }
+  sidebarNameEl.textContent = name;
   document.getElementById('sidebarProductsBadge').textContent = String(adminState.products.length);
   document.title = `${name} — Painel Administrativo`;
 }
@@ -545,14 +541,13 @@ function renderSettingsSection() {
 
 function updateWhatsappTestLink() {
   const digits = (document.getElementById('cfgWhatsapp').value || adminState.settings.whatsapp || '').replace(/\D/g, '');
-  const store = document.getElementById('cfgStoreName').value.trim() || adminState.settings.storeName || 'LZiPhones';
-  const msg = `Olá, ${store}! Mensagem de teste enviada pelo Painel Administrativo.`;
+  const msg = 'Olá! Mensagem de teste enviada pelo Painel Administrativo.';
   document.getElementById('testWhatsappLink').href = `https://wa.me/${digits}?text=${encodeURIComponent(msg)}`;
 }
 
 function saveGeneralSettings(e) {
   e.preventDefault();
-  adminState.settings.storeName = document.getElementById('cfgStoreName').value.trim() || 'LZiPhones';
+  adminState.settings.storeName = document.getElementById('cfgStoreName').value.trim() || 'iPhone';
   adminState.settings.storeSubtitle = document.getElementById('cfgStoreSubtitle').value.trim() || 'Catálogo Oficial';
   adminState.settings.whatsapp = document.getElementById('cfgWhatsapp').value.replace(/\D/g, '') || '5511999999999';
   persistSettings();
